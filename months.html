@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Months - RJM</title>
+    <title>Months - ODM</title>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Abel&family=Alfa+Slab+One&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -143,7 +143,7 @@
 
     <nav class="navbar">
         <div class="nav-left">
-            <div class="logo-icon">RJM</div>
+            <div class="logo-icon">ODM</div>
             <div class="user-badge">
                 <span class="uname" id="navUsername">-</span>
                 <span class="uclass" id="navClass">-</span>
@@ -156,7 +156,7 @@
 
     <section class="banner-section">
         <div class="banner-content">
-            <h1>Raulathul Janna Madrasa</h1>
+            <h1>Open Digital Madrasa</h1>
             <p>Monthly Fund Management System</p>
         </div>
     </section>
@@ -191,10 +191,10 @@
     <div class="loading-overlay" id="loader"><i class="fas fa-spinner fa-spin"></i></div>
 
 <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxlrcJ782kFYDFRDro8LpkBDeAZPJG6xj9EosMa5Sm98Cb0GRAcCptF5dax0_WzIVHp/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwkM21m_2cBMYrraB-0iM6Y1J0IHfctQKwCZg5lP68snHgjmLfpmi5ZwPvNZNSKwptrjw/exec';
     const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
 
-    const raw = localStorage.getItem('RJM_user');
+    const raw = localStorage.getItem('ODM_user');
     if (!raw) window.location.href = 'index.html';
     const USER = JSON.parse(raw);
 
@@ -240,7 +240,7 @@
     const mMen = document.getElementById('mobileMenu');
     mBtn.addEventListener('click', () => { mMen.classList.toggle('active'); mBtn.innerHTML = mMen.classList.contains('active') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>'; });
 
-    function doLogout() { localStorage.removeItem('RJM_user'); window.location.href = 'index.html'; }
+    function doLogout() { localStorage.removeItem('ODM_user'); window.location.href = 'index.html'; }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
     function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
     async function api(action, params={}) {
@@ -430,7 +430,7 @@
 
         rc.innerHTML = `
             <div class="receipt-header">
-                <h1>Raulathul Janna Madrasa</h1>
+                <h1>Open Digital Madrasa</h1>
                 <p>Monthly Fee Receipt</p>
             </div>
             <div class="receipt-row"><span class="k">Receipt Code</span><span class="v">${res.receiptCode}</span></div>
@@ -451,7 +451,7 @@
         try {
             const canvas = await html2canvas(rc, { backgroundColor: '#ffffff', scale: 2 });
             const link = document.createElement('a');
-            link.download = `RJM_Receipt_${res.receiptCode}.png`;
+            link.download = `ODM_Receipt_${res.receiptCode}.png`;
             link.href = canvas.toDataURL('image/png');
             link.click();
             toast('Receipt downloaded!');
@@ -468,7 +468,7 @@
         const rc = document.getElementById('receiptCard');
         rc.innerHTML = `
             <div class="receipt-header">
-                <h1>Raulathul Janna Madrasa</h1>
+                <h1>Open Digital Madrasa</h1>
                 <p>Class Monthly Collection</p>
             </div>
             <div class="receipt-row"><span class="k">Class</span><span class="v">${currentClass}</span></div>
@@ -484,7 +484,7 @@
         try {
             const canvas = await html2canvas(rc, { backgroundColor: '#ffffff', scale: 2 });
             const link = document.createElement('a');
-            link.download = `RJM_${currentClass}_${selectedMonth}.png`;
+            link.download = `ODM_${currentClass}_${selectedMonth}.png`;
             link.href = canvas.toDataURL('image/png');
             link.click();
             toast('Receipt downloaded!');
