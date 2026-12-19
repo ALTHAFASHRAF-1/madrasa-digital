@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - RJM</title>
+    <title>Login - ODM</title>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Abel&family=Alfa+Slab+One&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -51,7 +51,7 @@
     <nav class="navbar">
         <a href="#" class="logo">
             
-            <span>Raulathul Janna Madrasa</span>
+            <span>Open Digital Madrasa</span>
         </a>
     </nav>
 
@@ -92,7 +92,7 @@
     </div>
 
     <script>
-        const API_URL = 'https://script.google.com/macros/s/AKfycbxlrcJ782kFYDFRDro8LpkBDeAZPJG6xj9EosMa5Sm98Cb0GRAcCptF5dax0_WzIVHp/exec';
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwkM21m_2cBMYrraB-0iM6Y1J0IHfctQKwCZg5lP68snHgjmLfpmi5ZwPvNZNSKwptrjw/exec';
         let loginMode = 'staff'; // 'staff' | 'student'
 
         function switchTab(mode) {
@@ -146,7 +146,7 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    localStorage.setItem('RJM_user', JSON.stringify(data.user));
+                    localStorage.setItem('ODM_user', JSON.stringify(data.user));
                     if (data.user.role === 'student') {
                         const c = data.user.className || data.user.class;
                         window.location.href = `student-profile.html?class=${encodeURIComponent(c)}&enrl=${encodeURIComponent(data.user.username)}&view=student`;
