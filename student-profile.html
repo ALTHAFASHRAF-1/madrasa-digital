@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - RJM</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Abel&family=Alfa+Slab+One&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --maindark: #0f0b0c;
+            --mainprimary: #7a38fc;
+            --mainsecondary: #febf00;
+            --shadessecondary-15: #fff5d9;
+            --header-height: 82px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; font-size: 13px; color: var(--maindark); background: #f7f4ff; }
+        .container { width: 100%; max-width: 800px; margin: 0 auto; padding: 0 1rem; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: #000; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: var(--header-height); }
+        .nav-left { display: flex; align-items: center; gap: .75rem; }
+        .user-badge { display: flex; flex-direction: column; color: white; line-height: 1.1; }
+        .user-badge .uname { font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: .5px; }
+        .user-badge .uclass { font-size: 11px; color: var(--mainsecondary); font-weight: 600; }
+        .logo-icon { width: 46px; height: 46px; background: var(--mainprimary); border-radius: 50%; display:flex; align-items:center; justify-content:center; color:white; font-weight: 800; font-size: 13px; }
+        .nav-links { display: none; gap: 1.5rem; align-items: center; list-style: none; }
+        .nav-link { color: #b7b6b6; font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; }
+        .nav-link:hover { color: white; }
+        .mobile-menu-btn { background: none; border: none; color: white; font-size: 1.6rem; cursor: pointer; }
+        .mobile-menu { display: none; position: fixed; top: var(--header-height); left: 0; right: 0; bottom: 0; background: var(--maindark); z-index: 999; padding: 2rem 1rem; }
+        .mobile-menu.active { display: block; }
+        .mobile-menu a { color: white; font-size: 1.1rem; font-weight: 700; padding: .75rem 0; display: block; border-bottom: 1px solid rgba(255,255,255,.08); text-decoration: none; }
+        @media (min-width: 1024px) { .nav-links { display: flex; } .mobile-menu-btn { display: none; } }
+
+        .banner-section {
+            padding: 2.5rem 0; min-height: 25vh; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; margin-top: var(--header-height);
+            background: linear-gradient(135deg, #1049bd 0%, #2850e0 50%, #1260b1 100%);
+        }
+        .banner-section::after {
+            content: ''; position: absolute; inset: 0;
+            background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0%, transparent 40%),
+                              radial-gradient(circle at 80% 70%, rgba(254,191,0,.15) 0%, transparent 40%);
+            pointer-events: none;
+        }
+        .banner-content { position: relative; z-index: 2; text-align: center; color: white; }
+        .banner-content h1 { font-family: 'Alfa Slab One'; font-size: 1.9rem; letter-spacing: .5px; margin-bottom: .25rem; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+        .banner-content p { font-size: 13px; opacity: .9; font-weight: 500; }
+        @media (max-width: 767px) {
+            .banner-section { padding: 1.5rem 0; min-height: 18vh; }
+            .banner-content h1 { font-size: 1.5rem; }
+            .banner-content p { font-size: 12px; }
+        }
+
+        .section-padding { padding: 2.5rem 0; }
+        .authors-section { background: var(--shadessecondary-15); min-height: 60vh; }
+        .section-title { font-family: 'Alfa Slab One'; font-size: 1.8rem; margin-bottom: .25rem; }
+        .section-subtitle { color: #777; font-size: 13px; margin-bottom: 1.5rem; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: .65rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer; border: none; transition: all .3s; text-decoration: none; font-family: 'Manrope'; font-size: 14px; }
+        .btn-primary { background: var(--mainprimary); color: white; }
+        .btn-primary:hover { background: #6428e0; }
+        .btn-outline-dark { background: transparent; color: var(--maindark); border: 1.5px solid var(--maindark); }
+        .btn-outline-dark:hover { background: rgba(15,11,12,.05); }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .profile-head { background: white; border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,.06); display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .profile-avatar { width: 70px; height: 70px; border-radius: 50%; display:flex; align-items:center; justify-content:center; color: white; font-size: 30px; flex-shrink: 0; }
+        .profile-avatar.male { background: linear-gradient(135deg, #4f9dff, #2563eb); }
+        .profile-avatar.female { background: linear-gradient(135deg, #ff7eb3, #e11d90); }
+        .profile-info { flex: 1; }
+        .profile-info h2 { font-size: 1.3rem; font-weight: 800; }
+        .profile-info p { color: #777; font-size: 13px; }
+
+        /* Student summary cards */
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap: .75rem; margin-bottom: 1.5rem; }
+        .summary-card { background: white; padding: 1rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); text-align: center; }
+        .summary-card .num { font-family: 'Alfa Slab One'; font-size: 1.5rem; color: var(--mainprimary); }
+        .summary-card .num.green { color: #16a34a; }
+        .summary-card .num.red { color: #dc2626; }
+        .summary-card .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #999; font-weight: 700; margin-top: .25rem; }
+
+        .view-selector { margin-bottom: 1.25rem; }
+        .view-selector label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #555; display: block; margin-bottom: .35rem; }
+        .view-selector select { padding: .7rem 1rem; border: 1.5px solid #e5e5e5; border-radius: 8px; font-family: 'Manrope'; font-size: 14px; background: white; font-weight: 600; min-width: 200px; }
+
+        .months-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 1rem; }
+        .month-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: white; padding: 12px 16px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,.04);
+            transition: all .2s;
+        }
+        .month-name { font-weight: 700; text-transform: capitalize; font-size: 14px; }
+        .month-status { padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: .5px; cursor: pointer; border: none; }
+        .status-pending { background: #fee2e2; color: #dc2626; }
+        .status-completed { background: #dcfce7; color: #16a34a; }
+        /* read-only badge */
+        .status-pending.readonly, .status-completed.readonly { cursor: default; }
+
+        .att-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: white; padding: 12px 16px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,.04); margin-bottom: 8px;
+        }
+        .att-row .a-date { font-weight: 700; font-size: 13px; }
+        .att-row .a-status { padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 800; letter-spacing: .5px; }
+        .status-present { background: #dcfce7; color: #16a34a; }
+        .status-absent { background: #fee2e2; color: #dc2626; }
+        .status-none { background: #f3f4f6; color: #999; }
+
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 2000; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-backdrop.active { display: flex; }
+        .modal { background: white; border-radius: 14px; padding: 1.75rem; width: 100%; max-width: 420px; }
+        .modal h3 { font-family: 'Alfa Slab One'; font-size: 1.3rem; margin-bottom: 1rem; }
+        .modal .form-group { margin-bottom: 1rem; }
+        .modal label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #555; margin-bottom: .35rem; }
+        .modal input, .modal select { width: 100%; padding: .75rem .9rem; border: 1.5px solid #e5e5e5; border-radius: 8px; font-family: 'Manrope'; font-size: 14px; }
+        .modal input:focus { outline: none; border-color: var(--mainprimary); }
+        .modal-actions { display: flex; gap: .5rem; justify-content: flex-end; margin-top: 1rem; }
+        .btn-outline { background: transparent; border: 1.5px solid #ddd; color: #555; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: .75rem 1.5rem; border-radius: 8px; font-size: 13px; z-index: 3000; opacity: 0; transition: opacity .3s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+        .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,.7); z-index: 1500; align-items: center; justify-content: center; font-size: 20px; color: var(--mainprimary); }
+        .loading-overlay.active { display: flex; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="logo-icon">RJM</div>
+            <div class="user-badge">
+                <span class="uname" id="navUsername">-</span>
+                <span class="uclass" id="navClass">-</span>
+            </div>
+        </div>
+        <ul class="nav-links" id="navLinks"></ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+    </nav>
+    <div class="mobile-menu" id="mobileMenu"><ul id="mobileLinks" class="mobile-menu-links" style="list-style:none;"></ul></div>
+
+    <section class="banner-section">
+        <div class="banner-content">
+            <h1>Raulathul Janna Madrasa</h1>
+            <p>Student Profile</p>
+        </div>
+    </section>
+
+    <section class="authors-section section-padding">
+        <div class="container">
+            <div style="margin-bottom:1.5rem;" id="backBtnWrap">
+                <a href="dashboard.html" class="btn btn-outline-dark"><i class="fas fa-arrow-left" style="margin-right:8px;"></i> Back</a>
+            </div>
+            <div class="profile-head" id="profileHead"></div>
+
+            <!-- Quick summary -->
+            <div class="summary-grid" id="summaryGrid"></div>
+
+            <div class="view-selector">
+                <label>View</label>
+                <select id="viewSelect" onchange="onViewChange(this.value)">
+                    <option value="monthly">Monthly Status</option>
+                    <option value="attendance">Attendance Status</option>
+                </select>
+            </div>
+
+            <!-- Monthly view -->
+            <div id="monthlyView">
+                <h3 class="section-title" style="font-size:1.2rem;">Monthly Status</h3>
+                <div class="months-grid" id="monthsGrid"></div>
+            </div>
+
+            <!-- Attendance view -->
+            <div id="attendanceView" style="display:none;">
+                <h3 class="section-title" style="font-size:1.2rem;">Attendance Status</h3>
+                <div id="attendanceSummary" style="margin-bottom:1rem;display:flex;gap:.75rem;flex-wrap:wrap;"></div>
+                <div id="attendanceGrid"></div>
+            </div>
+
+            <div style="margin-top:2rem;display:flex;gap:.5rem;flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="downloadPDF()"><i class="fas fa-file-pdf" style="margin-right:6px;"></i> Download PDF</button>
+                <button class="btn btn-outline-dark" id="editBtn" onclick="openEdit()"><i class="fas fa-edit" style="margin-right:6px;"></i> Edit Details</button>
+                <button class="btn btn-danger" id="deleteBtn" onclick="openDelete()"><i class="fas fa-trash" style="margin-right:6px;"></i> Delete Student</button>
+                <button class="btn btn-outline-dark" id="logoutBtn" onclick="doLogout()" style="display:none;"><i class="fas fa-sign-out-alt" style="margin-right:6px;"></i> Logout</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal-backdrop" id="editModal">
+        <div class="modal">
+            <h3>Edit Student</h3>
+            <div class="form-group"><label>Full Name</label><input type="text" id="editName"></div>
+            <div class="form-group"><label>Gender</label><select id="editGender"><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div class="form-group"><label>Monthly Amount (₹)</label><input type="number" id="editAmount" min="0"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('editModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="deleteModal">
+        <div class="modal">
+            <h3 style="color:#dc2626;">Delete Student</h3>
+            <p style="font-size:13px;color:#555;margin-bottom:1rem;" id="deleteInfo"></p>
+            <p style="font-size:12px;color:#999;margin-bottom:1rem;">This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()"><i class="fas fa-trash" style="margin-right:6px;"></i> Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="loading-overlay" id="loader"><i class="fas fa-spinner fa-spin"></i></div>
+
+<script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxlrcJ782kFYDFRDro8LpkBDeAZPJG6xj9EosMa5Sm98Cb0GRAcCptF5dax0_WzIVHp/exec';
+    const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+
+    const raw = localStorage.getItem('RJM_user');
+    if (!raw) window.location.href = 'index.html';
+    const USER = JSON.parse(raw);
+
+    function parseClasses(cell) {
+        if (cell === null || cell === undefined) return [];
+        return String(cell).split(',').map(s => s.trim()).filter(s => s !== '' && s.toLowerCase() !== 'admin');
+    }
+
+    let teacherClasses = USER.role === 'admin' ? [] : (Array.isArray(USER.classes) && USER.classes.length ? USER.classes : parseClasses(USER.class));
+    document.getElementById('navUsername').textContent = USER.username;
+    document.getElementById('navClass').textContent =
+        USER.role === 'admin' ? 'ADMIN' :
+        USER.role === 'student' ? 'STUDENT' :
+        (teacherClasses.join(', ') || '-');
+
+    const isAdmin = USER.role === 'admin';
+    const isStudent = USER.role === 'student';
+
+    const navItems = isAdmin ? [
+        { label: 'Users', href: 'users.html' },
+        { label: 'Classes', href: 'dashboard.html' },
+        { label: 'Months', href: 'months.html' },
+        { label: 'Attendance', href: 'attendance.html' },
+        { label: 'Logout', href: '#', action: 'logout' }
+    ] : isStudent ? [
+        { label: 'Logout', href: '#', action: 'logout' }
+    ] : [
+        { label: 'Students', href: 'dashboard.html' },
+        { label: 'Months', href: 'months.html' },
+        { label: 'Attendance', href: 'attendance.html' },
+        { label: 'Logout', href: '#', action: 'logout' }
+    ];
+    const navLinks = document.getElementById('navLinks');
+    const mobileLinks = document.getElementById('mobileLinks');
+    navItems.forEach(item => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.textContent = item.label; a.className = 'nav-link'; a.href = item.href;
+        if (item.action === 'logout') a.addEventListener('click', e => { e.preventDefault(); doLogout(); });
+        li.appendChild(a); navLinks.appendChild(li);
+        const mli = document.createElement('li');
+        const ma = document.createElement('a');
+        ma.textContent = item.label; ma.href = item.href; ma.style.cssText = 'color:white;font-size:1.1rem;font-weight:700;padding:.75rem 0;display:block;border-bottom:1px solid rgba(255,255,255,.08);text-decoration:none;';
+        if (item.action === 'logout') ma.addEventListener('click', e => { e.preventDefault(); doLogout(); });
+        mli.appendChild(ma); mobileLinks.appendChild(mli);
+    });
+    const mBtn = document.getElementById('mobileMenuBtn');
+    const mMen = document.getElementById('mobileMenu');
+    mBtn.addEventListener('click', () => { mMen.classList.toggle('active'); mBtn.innerHTML = mMen.classList.contains('active') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>'; });
+
+    function doLogout() { localStorage.removeItem('RJM_user'); window.location.href = 'index.html'; }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+
+    async function api(action, params={}) {
+        document.getElementById('loader').classList.add('active');
+        try {
+            const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, ...params }) });
+            return await res.json();
+        } finally { document.getElementById('loader').classList.remove('active'); }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const className = urlParams.get('class');
+    const enrl = urlParams.get('enrl');
+
+    // Hide edit/delete/back for students
+    if (isStudent) {
+        document.getElementById('backBtnWrap').style.display = 'none';
+        document.getElementById('editBtn').style.display = 'none';
+        document.getElementById('deleteBtn').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'inline-flex';
+    }
+
+    let STUDENT = null;
+    let ATTENDANCE_RECORDS = [];
+
+    async function load() {
+        if (!className || !enrl) { toast('Missing student info'); return; }
+        const res = await api('getStudent', { className, enrl });
+        if (!res.success) { toast(res.message); return; }
+        STUDENT = res.student;
+        renderProfile();
+        renderMonths();
+        renderSummary();
+
+        const att = await api('getStudentAttendance', { className, enrl });
+        ATTENDANCE_RECORDS = att.success ? (att.records || []) : [];
+        renderAttendance();
+        renderSummary(); // recompute after attendance loads
+    }
+
+    function renderProfile() {
+        const gender = (STUDENT.gender || 'male').toLowerCase();
+        const icon = gender === 'female' ? 'fa-venus' : 'fa-mars';
+        document.getElementById('profileHead').innerHTML = `
+            <div class="profile-avatar ${gender}"><i class="fas ${icon}"></i></div>
+            <div class="profile-info">
+                <h2>${STUDENT.name}</h2>
+                <p>ENRL: ${STUDENT.enrl} • Class: ${className}</p>
+                <p style="margin-top:.25rem;"><strong style="color:var(--mainprimary);">₹${STUDENT.amount}</strong> / month</p>
+            </div>
+        `;
+    }
+
+    function renderSummary() {
+        const grid = document.getElementById('summaryGrid');
+        // Monthly summary
+        let monthlyPaid = 0, monthlyTotal = 0, completedMonths = 0;
+        MONTHS.forEach(m => {
+            const st = String(STUDENT[m] || 'pending').toLowerCase();
+            monthlyTotal += Number(STUDENT.amount || 0);
+            const paid = Number(STUDENT[m + '_paid'] || 0);
+            if (st === 'completed') { monthlyPaid += Number(STUDENT.amount || 0); completedMonths++; }
+            else if (paid > 0) monthlyPaid += paid;
+        });
+
+        // Attendance summary
+        let presentDays = 0, absentDays = 0;
+        ATTENDANCE_RECORDS.forEach(r => {
+            if (r.status === 'present') presentDays++;
+            else if (r.status === 'absent') absentDays++;
+        });
+
+        grid.innerHTML = `
+            <div class="summary-card">
+                <div class="num green">₹${monthlyPaid}</div>
+                <div class="lbl">Paid</div>
+            </div>
+            <div class="summary-card">
+                <div class="num red">₹${Math.max(0, monthlyTotal - monthlyPaid)}</div>
+                <div class="lbl">Outstanding</div>
+            </div>
+            <div class="summary-card">
+                <div class="num">${completedMonths}/12</div>
+                <div class="lbl">Months Done</div>
+            </div>
+            <div class="summary-card">
+                <div class="num green">${presentDays}</div>
+                <div class="lbl">Days Present</div>
+            </div>
+            <div class="summary-card">
+                <div class="num red">${absentDays}</div>
+                <div class="lbl">Days Absent</div>
+            </div>
+        `;
+    }
+
+    function renderMonths() {
+        const grid = document.getElementById('monthsGrid');
+        grid.innerHTML = MONTHS.map(m => {
+            const status = String(STUDENT[m] || 'pending').toLowerCase();
+            const paid = Number(STUDENT[m + '_paid'] || 0);
+            const total = Number(STUDENT.amount || 0);
+            const note = status === 'pending' && paid > 0 && paid < total
+                ? `<span style="font-size:10px;color:#dc2626;font-weight:700;margin-right:8px;">₹${paid}/${total}</span>`
+                : '';
+            const ro = isStudent ? 'readonly' : '';
+            return `<div class="month-row">
+                <span class="month-name">${m}</span>
+                <div style="display:flex;align-items:center;">
+                    ${note}
+                    <button class="month-status ${status === 'completed' ? 'status-completed' : 'status-pending'} ${ro}" ${isStudent ? '' : `onclick="toggleMonth('${m}')"`}>
+                        ${status === 'completed' ? '<i class="fas fa-check-circle" style="margin-right:4px;"></i>COMPLETED' : '<i class="fas fa-clock" style="margin-right:4px;"></i>PENDING'}
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    async function toggleMonth(month) {
+        if (isStudent) return;
+        const newStatus = String(STUDENT[month]).toLowerCase() === 'completed' ? 'pending' : 'completed';
+        const res = await api('updateMonth', { className, enrl, month, status: newStatus });
+        if (res.success) {
+            STUDENT[month] = newStatus;
+            renderMonths();
+            renderSummary();
+            toast('Status updated to ' + newStatus);
+        } else toast(res.message);
+    }
+
+    function renderAttendance() {
+        const grid = document.getElementById('attendanceGrid');
+        const summary = document.getElementById('attendanceSummary');
+
+        if (!ATTENDANCE_RECORDS.length) {
+            summary.innerHTML = '';
+            grid.innerHTML = '<div style="text-align:center;padding:2rem;color:#999;"><i class="fas fa-calendar-times" style="font-size:2rem;color:#ddd;display:block;margin-bottom:.5rem;"></i>No attendance recorded yet.</div>';
+            return;
+        }
+
+        let present = 0, absent = 0, none = 0;
+        ATTENDANCE_RECORDS.forEach(r => {
+            if (r.status === 'present') present++;
+            else if (r.status === 'absent') absent++;
+            else none++;
+        });
+
+        summary.innerHTML = `
+            <span class="status-present" style="padding:6px 14px;border-radius:20px;font-weight:800;font-size:12px;">PRESENT: ${present}</span>
+            <span class="status-absent" style="padding:6px 14px;border-radius:20px;font-weight:800;font-size:12px;">ABSENT: ${absent}</span>
+            ${none ? `<span class="status-none" style="padding:6px 14px;border-radius:20px;font-weight:800;font-size:12px;">NOT MARKED: ${none}</span>` : ''}
+        `;
+
+        grid.innerHTML = ATTENDANCE_RECORDS.slice().reverse().map(r => {
+            const st = r.status || 'none';
+            const label = st === 'present' ? 'PRESENT' : (st === 'absent' ? 'ABSENT' : '—');
+            return `<div class="att-row">
+                <span class="a-date">${r.dateLabel}</span>
+                <span class="a-status status-${st}">${label}</span>
+            </div>`;
+        }).join('');
+    }
+
+    function onViewChange(v) {
+        document.getElementById('monthlyView').style.display = v === 'monthly' ? 'block' : 'none';
+        document.getElementById('attendanceView').style.display = v === 'attendance' ? 'block' : 'none';
+    }
+
+    function openEdit() {
+        if (isStudent) return;
+        document.getElementById('editName').value = STUDENT.name;
+        document.getElementById('editGender').value = STUDENT.gender || 'male';
+        document.getElementById('editAmount').value = STUDENT.amount;
+        document.getElementById('editModal').classList.add('active');
+    }
+
+    async function saveEdit() {
+        if (isStudent) return;
+        const name = document.getElementById('editName').value.trim();
+        const gender = document.getElementById('editGender').value;
+        const amount = document.getElementById('editAmount').value;
+        if (!name || !amount) { toast('Fill fields'); return; }
+        const res = await api('updateStudent', { className, enrl, name, gender, amount });
+        if (res.success) {
+            STUDENT.name = name; STUDENT.gender = gender; STUDENT.amount = amount;
+            renderProfile();
+            renderSummary();
+            closeModal('editModal');
+            toast('Updated');
+        } else toast(res.message);
+    }
+
+    function openDelete() {
+        if (isStudent) return;
+        document.getElementById('deleteInfo').textContent = `Are you sure you want to delete "${STUDENT.name}" (ENRL: ${STUDENT.enrl}) from ${className}?`;
+        document.getElementById('deleteModal').classList.add('active');
+    }
+
+    async function confirmDelete() {
+        if (isStudent) return;
+        const res = await api('deleteStudent', { className, enrl });
+        if (res.success) {
+            closeModal('deleteModal');
+            toast('Student deleted');
+            setTimeout(() => window.location.href = 'dashboard.html', 800);
+        } else {
+            toast(res.message || 'Failed to delete');
+        }
+    }
+
+    // ============ PDF ============
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const pageW = doc.internal.pageSize.getWidth();
+
+        doc.setFillColor(122, 56, 252);
+        doc.rect(0, 0, pageW, 35, 'F');
+        doc.setTextColor(255,255,255);
+        doc.setFontSize(20); doc.setFont(undefined, 'bold');
+        doc.text('Raulathul Janna Madrasa', pageW/2, 16, { align: 'center' });
+        doc.setFontSize(10); doc.setFont(undefined, 'normal');
+        doc.text('Student Fee & Attendance Statement', pageW/2, 24, { align: 'center' });
+
+        doc.setTextColor(15,11,12);
+        doc.setFontSize(12); doc.setFont(undefined, 'bold');
+        doc.text('Student Details', 15, 50);
+        doc.setDrawColor(220,220,220);
+        doc.line(15, 53, pageW-15, 53);
+
+        doc.setFontSize(10); doc.setFont(undefined, 'normal');
+        let y = 62;
+        const labelX = 15, valX = 60;
+        const details = [
+            ['Name', STUDENT.name],
+            ['Enrollment No.', String(STUDENT.enrl)],
+            ['Class', className],
+            ['Gender', STUDENT.gender],
+            ['Monthly Amount', 'Rs. ' + STUDENT.amount]
+        ];
+        details.forEach(([l,v]) => {
+            doc.setFont(undefined, 'bold'); doc.text(l + ':', labelX, y);
+            doc.setFont(undefined, 'normal'); doc.text(String(v), valX, y);
+            y += 7;
+        });
+
+        // Monthly table
+        y += 5;
+        doc.setFontSize(12); doc.setFont(undefined, 'bold');
+        doc.text('Monthly Fee Status', 15, y);
+        y += 4;
+        doc.line(15, y, pageW-15, y);
+        y += 8;
+
+        doc.setFontSize(10);
+        doc.setFillColor(122,56,252);
+        doc.rect(15, y-5, pageW-30, 8, 'F');
+        doc.setTextColor(255,255,255);
+        doc.setFont(undefined, 'bold');
+        doc.text('Month', 20, y);
+        doc.text('Status', pageW-70, y);
+        y += 10;
+        doc.setTextColor(15,11,12);
+
+        let completedCount = 0;
+        MONTHS.forEach(m => {
+            const status = String(STUDENT[m] || 'pending').toLowerCase();
+            if (status === 'completed') completedCount++;
+            doc.setFont(undefined, 'normal');
+            doc.text(m.charAt(0).toUpperCase() + m.slice(1), 20, y);
+            if (status === 'completed') {
+                doc.setTextColor(22,163,74);
+                doc.text('COMPLETED', pageW-70, y);
+            } else {
+                doc.setTextColor(220,38,38);
+                doc.text('PENDING', pageW-70, y);
+            }
+            doc.setTextColor(15,11,12);
+            y += 7;
+            if (y > 260) { doc.addPage(); y = 20; }
+        });
+
+        if (y > 200) { doc.addPage(); y = 20; }
+        y += 6;
+        doc.setDrawColor(220,220,220);
+        doc.line(15, y, pageW-15, y);
+        y += 8;
+        doc.setFont(undefined, 'bold'); doc.setFontSize(12);
+        doc.text('Attendance Record', 15, y); y += 6;
+        doc.setFont(undefined, 'normal'); doc.setFontSize(10);
+
+        if (!ATTENDANCE_RECORDS.length) {
+            doc.setTextColor(120,120,120);
+            doc.text('No attendance records.', 20, y); y += 7;
+        } else {
+            doc.setFillColor(122,56,252);
+            doc.rect(15, y-5, pageW-30, 8, 'F');
+            doc.setTextColor(255,255,255);
+            doc.setFont(undefined, 'bold');
+            doc.text('Date', 20, y);
+            doc.text('Status', pageW-70, y);
+            y += 10;
+            doc.setTextColor(15,11,12);
+
+            let present = 0, absent = 0;
+            ATTENDANCE_RECORDS.forEach(r => {
+                const st = r.status || 'none';
+                if (st === 'present') present++;
+                else if (st === 'absent') absent++;
+                doc.setFont(undefined, 'normal');
+                doc.text(r.dateLabel, 20, y);
+                if (st === 'present') {
+                    doc.setTextColor(22,163,74); doc.text('PRESENT', pageW-70, y);
+                } else if (st === 'absent') {
+                    doc.setTextColor(220,38,38); doc.text('ABSENT', pageW-70, y);
+                } else {
+                    doc.setTextColor(150,150,150); doc.text('—', pageW-70, y);
+                }
+                doc.setTextColor(15,11,12);
+                y += 7;
+                if (y > 260) { doc.addPage(); y = 20; }
+            });
+
+            y += 5;
+            doc.setDrawColor(220,220,220);
+            doc.line(15, y, pageW-15, y);
+            y += 8;
+            doc.setFont(undefined, 'bold'); doc.setFontSize(11);
+            doc.text('Attendance Summary:', 15, y); y += 7;
+            doc.setFont(undefined, 'normal'); doc.setFontSize(10);
+            doc.text('Total Days Marked: ' + ATTENDANCE_RECORDS.length, 20, y); y += 6;
+            doc.text('Present: ' + present, 20, y); y += 6;
+            doc.text('Absent: ' + absent, 20, y); y += 6;
+        }
+
+        y += 6;
+        doc.setDrawColor(220,220,220);
+        doc.line(15, y, pageW-15, y);
+        y += 8;
+        doc.setFont(undefined, 'bold'); doc.setFontSize(11);
+        doc.text('Fee Summary:', 15, y); y += 7;
+        doc.setFont(undefined, 'normal'); doc.setFontSize(10);
+        doc.text('Months Completed: ' + completedCount + ' / 12', 20, y); y += 6;
+        doc.text('Months Pending: ' + (12 - completedCount) + ' / 12', 20, y); y += 6;
+        doc.text('Amount Paid: Rs. ' + (completedCount * Number(STUDENT.amount)), 20, y); y += 6;
+        doc.text('Amount Pending: Rs. ' + ((12 - completedCount) * Number(STUDENT.amount)), 20, y);
+
+        doc.setFontSize(8); doc.setTextColor(150,150,150);
+        doc.text('Generated on ' + new Date().toLocaleString() + ' | RJM Fund Management System', pageW/2, 285, { align: 'center' });
+
+        doc.save(`RJM_${STUDENT.name.replace(/\s+/g,'_')}_Statement.pdf`);
+        toast('PDF downloaded');
+    }
+
+    load();
+</script>
+</body>
+</html>
