@@ -34,17 +34,8 @@
         .mobile-menu a { color: white; font-size: 1.1rem; font-weight: 700; padding: .75rem 0; display: block; border-bottom: 1px solid rgba(255,255,255,.08); text-decoration: none; }
         @media (min-width: 1024px) { .nav-links { display: flex; } .mobile-menu-btn { display: none; } }
 
-        .banner-section {
-            padding: 2.5rem 0; min-height: 25vh; display: flex; align-items: center; justify-content: center;
-            position: relative; overflow: hidden; margin-top: var(--header-height);
-            background: linear-gradient(135deg, #1049bd 0%, #2850e0 50%, #1260b1 100%);
-        }
-        .banner-section::after {
-            content: ''; position: absolute; inset: 0;
-            background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0%, transparent 40%),
-                              radial-gradient(circle at 80% 70%, rgba(254,191,0,.15) 0%, transparent 40%);
-            pointer-events: none;
-        }
+        .banner-section { padding: 2.5rem 0; min-height: 25vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin-top: var(--header-height); background: linear-gradient(135deg, #1049bd 0%, #2850e0 50%, #1260b1 100%); }
+        .banner-section::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(254,191,0,.15) 0%, transparent 40%); pointer-events: none; }
         .banner-content { position: relative; z-index: 2; text-align: center; color: white; }
         .banner-content h1 { font-family: 'Alfa Slab One'; font-size: 1.9rem; letter-spacing: .5px; margin-bottom: .25rem; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
         .banner-content p { font-size: 13px; opacity: .9; font-weight: 500; }
@@ -74,7 +65,6 @@
         .profile-info h2 { font-size: 1.3rem; font-weight: 800; }
         .profile-info p { color: #777; font-size: 13px; }
 
-        /* Student summary cards */
         .summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap: .75rem; margin-bottom: 1.5rem; }
         .summary-card { background: white; padding: 1rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); text-align: center; }
         .summary-card .num { font-family: 'Alfa Slab One'; font-size: 1.5rem; color: var(--mainprimary); }
@@ -87,24 +77,14 @@
         .view-selector select { padding: .7rem 1rem; border: 1.5px solid #e5e5e5; border-radius: 8px; font-family: 'Manrope'; font-size: 14px; background: white; font-weight: 600; min-width: 200px; }
 
         .months-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 1rem; }
-        .month-row {
-            display: flex; align-items: center; justify-content: space-between;
-            background: white; padding: 12px 16px; border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,.04);
-            transition: all .2s;
-        }
+        .month-row { display: flex; align-items: center; justify-content: space-between; background: white; padding: 12px 16px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,.04); transition: all .2s; }
         .month-name { font-weight: 700; text-transform: capitalize; font-size: 14px; }
         .month-status { padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: .5px; cursor: pointer; border: none; }
         .status-pending { background: #fee2e2; color: #dc2626; }
         .status-completed { background: #dcfce7; color: #16a34a; }
-        /* read-only badge */
         .status-pending.readonly, .status-completed.readonly { cursor: default; }
 
-        .att-row {
-            display: flex; align-items: center; justify-content: space-between;
-            background: white; padding: 12px 16px; border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,.04); margin-bottom: 8px;
-        }
+        .att-row { display: flex; align-items: center; justify-content: space-between; background: white; padding: 12px 16px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,.04); margin-bottom: 8px; }
         .att-row .a-date { font-weight: 700; font-size: 13px; }
         .att-row .a-status { padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 800; letter-spacing: .5px; }
         .status-present { background: #dcfce7; color: #16a34a; }
@@ -125,13 +105,17 @@
         .toast.show { opacity: 1; }
         .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,.7); z-index: 1500; align-items: center; justify-content: center; font-size: 20px; color: var(--mainprimary); }
         .loading-overlay.active { display: flex; }
+
+        .quiz-row-sm { background:white; padding:10px 14px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,.04); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+        .quiz-row-sm .qn { font-weight:800; font-size:13px; }
+        .quiz-row-sm .qs { font-size:12px; color:var(--mainprimary); font-weight:800; }
     </style>
 </head>
 <body>
 
     <nav class="navbar">
         <div class="nav-left">
-            <div class="logo-icon">RJM</div>
+            <div class="logo-icon">ODM</div>
             <div class="user-badge">
                 <span class="uname" id="navUsername">-</span>
                 <span class="uclass" id="navClass">-</span>
@@ -156,7 +140,6 @@
             </div>
             <div class="profile-head" id="profileHead"></div>
 
-            <!-- Quick summary -->
             <div class="summary-grid" id="summaryGrid"></div>
 
             <div class="view-selector">
@@ -164,24 +147,29 @@
                 <select id="viewSelect" onchange="onViewChange(this.value)">
                     <option value="monthly">Monthly Status</option>
                     <option value="attendance">Attendance Status</option>
+                    <option value="quizzes">Quiz Results</option>
                 </select>
             </div>
 
-            <!-- Monthly view -->
             <div id="monthlyView">
                 <h3 class="section-title" style="font-size:1.2rem;">Monthly Status</h3>
                 <div class="months-grid" id="monthsGrid"></div>
             </div>
 
-            <!-- Attendance view -->
             <div id="attendanceView" style="display:none;">
                 <h3 class="section-title" style="font-size:1.2rem;">Attendance Status</h3>
                 <div id="attendanceSummary" style="margin-bottom:1rem;display:flex;gap:.75rem;flex-wrap:wrap;"></div>
                 <div id="attendanceGrid"></div>
             </div>
 
+            <div id="quizzesView" style="display:none;">
+                <h3 class="section-title" style="font-size:1.2rem;">Quiz Results</h3>
+                <div id="quizzesGrid"></div>
+            </div>
+
             <div style="margin-top:2rem;display:flex;gap:.5rem;flex-wrap:wrap;">
                 <button class="btn btn-primary" onclick="downloadPDF()"><i class="fas fa-file-pdf" style="margin-right:6px;"></i> Download PDF</button>
+                <button class="btn btn-outline-dark" onclick="downloadAllQuizzesPDF()"><i class="fas fa-file-pdf" style="margin-right:6px;"></i> All Quizzes PDF</button>
                 <button class="btn btn-outline-dark" id="editBtn" onclick="openEdit()"><i class="fas fa-edit" style="margin-right:6px;"></i> Edit Details</button>
                 <button class="btn btn-danger" id="deleteBtn" onclick="openDelete()"><i class="fas fa-trash" style="margin-right:6px;"></i> Delete Student</button>
                 <button class="btn btn-outline-dark" id="logoutBtn" onclick="doLogout()" style="display:none;"><i class="fas fa-sign-out-alt" style="margin-right:6px;"></i> Logout</button>
@@ -218,10 +206,10 @@
     <div class="loading-overlay" id="loader"><i class="fas fa-spinner fa-spin"></i></div>
 
 <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwkM21m_2cBMYrraB-0iM6Y1J0IHfctQKwCZg5lP68snHgjmLfpmi5ZwPvNZNSKwptrjw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwrwfTAOurLW0psbTQbja1W9HIKhzfjLjFvN5I9F2-78ICJ0q3iZo5Mdh9Uz9XwT9DWEA/exec';
     const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
 
-    const raw = localStorage.getItem('RJM_user');
+    const raw = localStorage.getItem('ODM_user');
     if (!raw) window.location.href = 'index.html';
     const USER = JSON.parse(raw);
 
@@ -245,13 +233,16 @@
         { label: 'Classes', href: 'dashboard.html' },
         { label: 'Months', href: 'months.html' },
         { label: 'Attendance', href: 'attendance.html' },
+        { label: 'Quiz', href: 'quiz.html' },
         { label: 'Logout', href: '#', action: 'logout' }
     ] : isStudent ? [
+        { label: 'Quiz', href: 'quiz.html' },
         { label: 'Logout', href: '#', action: 'logout' }
     ] : [
         { label: 'Students', href: 'dashboard.html' },
         { label: 'Months', href: 'months.html' },
         { label: 'Attendance', href: 'attendance.html' },
+        { label: 'Quiz', href: 'quiz.html' },
         { label: 'Logout', href: '#', action: 'logout' }
     ];
     const navLinks = document.getElementById('navLinks');
@@ -272,7 +263,7 @@
     const mMen = document.getElementById('mobileMenu');
     mBtn.addEventListener('click', () => { mMen.classList.toggle('active'); mBtn.innerHTML = mMen.classList.contains('active') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>'; });
 
-    function doLogout() { localStorage.removeItem('RJM_user'); window.location.href = 'index.html'; }
+    function doLogout() { localStorage.removeItem('ODM_user'); window.location.href = 'index.html'; }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
     function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
 
@@ -288,7 +279,6 @@
     const className = urlParams.get('class');
     const enrl = urlParams.get('enrl');
 
-    // Hide edit/delete/back for students
     if (isStudent) {
         document.getElementById('backBtnWrap').style.display = 'none';
         document.getElementById('editBtn').style.display = 'none';
@@ -298,6 +288,7 @@
 
     let STUDENT = null;
     let ATTENDANCE_RECORDS = [];
+    let QUIZ_RESULTS = [];
 
     async function load() {
         if (!className || !enrl) { toast('Missing student info'); return; }
@@ -311,7 +302,11 @@
         const att = await api('getStudentAttendance', { className, enrl });
         ATTENDANCE_RECORDS = att.success ? (att.records || []) : [];
         renderAttendance();
-        renderSummary(); // recompute after attendance loads
+        renderSummary();
+
+        const qz = await api('getStudentQuizResults', { enrl, className });
+        QUIZ_RESULTS = qz.success ? (qz.results || []) : [];
+        renderQuizzes();
     }
 
     function renderProfile() {
@@ -329,7 +324,6 @@
 
     function renderSummary() {
         const grid = document.getElementById('summaryGrid');
-        // Monthly summary
         let monthlyPaid = 0, monthlyTotal = 0, completedMonths = 0;
         MONTHS.forEach(m => {
             const st = String(STUDENT[m] || 'pending').toLowerCase();
@@ -339,11 +333,16 @@
             else if (paid > 0) monthlyPaid += paid;
         });
 
-        // Attendance summary
         let presentDays = 0, absentDays = 0;
         ATTENDANCE_RECORDS.forEach(r => {
             if (r.status === 'present') presentDays++;
             else if (r.status === 'absent') absentDays++;
+        });
+
+        let totalQuizScore = 0, totalQuizMax = 0;
+        QUIZ_RESULTS.forEach(q => {
+            totalQuizScore += Number(q.score) || 0;
+            totalQuizMax += Number(q.max_score) || 0;
         });
 
         grid.innerHTML = `
@@ -366,6 +365,10 @@
             <div class="summary-card">
                 <div class="num red">${absentDays}</div>
                 <div class="lbl">Days Absent</div>
+            </div>
+            <div class="summary-card">
+                <div class="num">${totalQuizScore}/${totalQuizMax}</div>
+                <div class="lbl">Quiz Score</div>
             </div>
         `;
     }
@@ -437,9 +440,27 @@
         }).join('');
     }
 
+    function renderQuizzes() {
+        const grid = document.getElementById('quizzesGrid');
+        if (!QUIZ_RESULTS.length) {
+            grid.innerHTML = '<div style="text-align:center;padding:2rem;color:#999;">No quiz results yet.</div>';
+            return;
+        }
+        grid.innerHTML = QUIZ_RESULTS.map(q => `
+            <div class="quiz-row-sm">
+                <div>
+                    <div class="qn">${q.quiz_name}</div>
+                    <div style="font-size:11px;color:#999;">Code: ${q.quiz_code}</div>
+                </div>
+                <div class="qs">${q.score}/${q.max_score}</div>
+            </div>
+        `).join('');
+    }
+
     function onViewChange(v) {
         document.getElementById('monthlyView').style.display = v === 'monthly' ? 'block' : 'none';
         document.getElementById('attendanceView').style.display = v === 'attendance' ? 'block' : 'none';
+        document.getElementById('quizzesView').style.display = v === 'quizzes' ? 'block' : 'none';
     }
 
     function openEdit() {
@@ -494,7 +515,7 @@
         doc.rect(0, 0, pageW, 35, 'F');
         doc.setTextColor(255,255,255);
         doc.setFontSize(20); doc.setFont(undefined, 'bold');
-        doc.text('Raulathul Janna Madrasa', pageW/2, 16, { align: 'center' });
+        doc.text('Open Digital Madrasa', pageW/2, 16, { align: 'center' });
         doc.setFontSize(10); doc.setFont(undefined, 'normal');
         doc.text('Student Fee & Attendance Statement', pageW/2, 24, { align: 'center' });
 
@@ -520,7 +541,6 @@
             y += 7;
         });
 
-        // Monthly table
         y += 5;
         doc.setFontSize(12); doc.setFont(undefined, 'bold');
         doc.text('Monthly Fee Status', 15, y);
@@ -622,10 +642,53 @@
         doc.text('Amount Pending: Rs. ' + ((12 - completedCount) * Number(STUDENT.amount)), 20, y);
 
         doc.setFontSize(8); doc.setTextColor(150,150,150);
-        doc.text('Generated on ' + new Date().toLocaleString() + ' | RJM Fund Management System', pageW/2, 285, { align: 'center' });
+        doc.text('Generated on ' + new Date().toLocaleString() + ' | ODM Fund Management System', pageW/2, 285, { align: 'center' });
 
-        doc.save(`RJM_${STUDENT.name.replace(/\s+/g,'_')}_Statement.pdf`);
+        doc.save(`ODM_${STUDENT.name.replace(/\s+/g,'_')}_Statement.pdf`);
         toast('PDF downloaded');
+    }
+
+    async function downloadAllQuizzesPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const pageW = doc.internal.pageSize.getWidth();
+
+        doc.setFillColor(122,56,252);
+        doc.rect(0,0,pageW,35,'F');
+        doc.setTextColor(255,255,255);
+        doc.setFontSize(20); doc.setFont(undefined,'bold');
+        doc.text('Open Digital Madrasa', pageW/2, 16, {align:'center'});
+        doc.setFontSize(10); doc.setFont(undefined,'normal');
+        doc.text('All Quizzes Result', pageW/2, 24, {align:'center'});
+        doc.setTextColor(15,11,12);
+
+        let y = 55;
+        doc.setFontSize(11); doc.setFont(undefined,'bold');
+        doc.text('Student: '+STUDENT.name+' ('+STUDENT.enrl+')', 15, y); y+=7;
+        doc.text('Class: '+className, 15, y); y+=15;
+
+        if (!QUIZ_RESULTS.length) {
+            doc.setFont(undefined,'normal');
+            doc.text('No quiz results yet.', 15, y);
+        } else {
+            doc.setFillColor(122,56,252);
+            doc.rect(15, y-5, pageW-30, 8, 'F');
+            doc.setTextColor(255,255,255);
+            doc.setFont(undefined,'bold');
+            doc.text('Quiz', 20, y); doc.text('Score', pageW-70, y);
+            y += 10; doc.setTextColor(15,11,12);
+            doc.setFont(undefined,'normal');
+            QUIZ_RESULTS.forEach(q => {
+                doc.text(String(q.quiz_name).slice(0,60), 20, y);
+                doc.text(`${q.score}/${q.max_score}`, pageW-70, y);
+                y += 7;
+                if (y > 270) { doc.addPage(); y = 20; }
+            });
+        }
+        doc.setFontSize(8); doc.setTextColor(150,150,150);
+        doc.text('Generated '+new Date().toLocaleString()+' | ODM Fund Management System', pageW/2, 285, {align:'center'});
+        doc.save(`ODM_${STUDENT.name.replace(/\s+/g,'_')}_Quizzes.pdf`);
+        toast('Quizzes PDF downloaded');
     }
 
     load();
