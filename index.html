@@ -23,18 +23,10 @@
         .login-card { background: white; padding: 2.5rem 2rem; border-radius: 16px; box-shadow: 0 20px 50px rgba(122,56,252,0.15); width: 100%; max-width: 440px; }
         .login-card h1 { font-family: 'Alfa Slab One'; font-size: 1.8rem; text-align:center; color: var(--maindark); margin-bottom: .5rem; }
         .login-card p { text-align:center; color: #777; margin-bottom: 1.5rem; font-size: 13px; }
-
-        .login-tabs {
-            display: flex; background: #f3f0ff; border-radius: 10px; padding: 4px; margin-bottom: 1.5rem;
-        }
-        .login-tab {
-            flex: 1; padding: .65rem; text-align: center; font-weight: 700; font-size: 13px;
-            border-radius: 8px; cursor: pointer; transition: all .2s; color: #666;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-        }
+        .login-tabs { display: flex; background: #f3f0ff; border-radius: 10px; padding: 4px; margin-bottom: 1.5rem; }
+        .login-tab { flex: 1; padding: .65rem; text-align: center; font-weight: 700; font-size: 13px; border-radius: 8px; cursor: pointer; transition: all .2s; color: #666; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .login-tab.active { background: var(--mainprimary); color: white; box-shadow: 0 4px 10px rgba(122,56,252,.3); }
         .login-tab:not(.active):hover { color: var(--mainprimary); }
-
         .form-group { margin-bottom: 1.25rem; }
         .form-group label { display: block; font-weight: 700; font-size: 12px; margin-bottom: .5rem; text-transform: uppercase; letter-spacing: .5px; color: #444; }
         .form-group input { width: 100%; padding: .85rem 1rem; border: 1.5px solid #e5e5e5; border-radius: 8px; font-family: 'Manrope'; font-size: 14px; transition: all .2s; }
@@ -50,7 +42,6 @@
 <body>
     <nav class="navbar">
         <a href="#" class="logo">
-            
             <span>Open Digital Madrasa</span>
         </a>
     </nav>
@@ -71,7 +62,6 @@
 
             <div class="error-msg" id="errorMsg"></div>
 
-            <!-- Student hint -->
             <div class="hint" id="studentHint" style="display:none;">
                 Enter your <strong>Enrollment No.</strong> and click Enter to view your records.
             </div>
@@ -92,8 +82,8 @@
     </div>
 
     <script>
-        const API_URL = 'https://script.google.com/macros/s/AKfycbwkM21m_2cBMYrraB-0iM6Y1J0IHfctQKwCZg5lP68snHgjmLfpmi5ZwPvNZNSKwptrjw/exec';
-        let loginMode = 'staff'; // 'staff' | 'student'
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwrwfTAOurLW0psbTQbja1W9HIKhzfjLjFvN5I9F2-78ICJ0q3iZo5Mdh9Uz9XwT9DWEA/exec';
+        let loginMode = 'staff';
 
         function switchTab(mode) {
             loginMode = mode;
@@ -119,13 +109,11 @@
             const loading = document.getElementById('loading');
             errBox.style.display = 'none';
 
-            // Guard: student mode only needs enrollment
             if (loginMode === 'student' && !username) {
                 errBox.textContent = 'Enter your enrollment number';
                 errBox.style.display = 'block';
                 return;
             }
-            // Guard: staff mode needs both
             if (loginMode === 'staff' && (!username || !password)) {
                 errBox.textContent = 'Enter username and password';
                 errBox.style.display = 'block';
