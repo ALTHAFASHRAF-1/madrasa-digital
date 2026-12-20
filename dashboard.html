@@ -45,25 +45,8 @@
             .mobile-menu-btn { display: none; }
         }
 
-        .banner-section {
-            padding: 2.5rem 0;
-            min-height: 25vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-            margin-top: var(--header-height);
-            background: linear-gradient(135deg, #1049bd 0%, #2850e0 50%, #1260b1 100%);
-        }
-        .banner-section::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0%, transparent 40%),
-                              radial-gradient(circle at 80% 70%, rgba(254,191,0,.15) 0%, transparent 40%);
-            pointer-events: none;
-        }
+        .banner-section { padding: 2.5rem 0; min-height: 25vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin-top: var(--header-height); background: linear-gradient(135deg, #1049bd 0%, #2850e0 50%, #1260b1 100%); }
+        .banner-section::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(254,191,0,.15) 0%, transparent 40%); pointer-events: none; }
         .banner-content { position: relative; z-index: 2; text-align: center; color: white; }
         .banner-content h1 { font-family: 'Alfa Slab One'; font-size: 1.9rem; letter-spacing: .5px; margin-bottom: .25rem; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
         .banner-content p { font-size: 13px; opacity: .9; font-weight: 500; }
@@ -86,33 +69,17 @@
         .section-title { font-family: 'Alfa Slab One'; font-size: 1.8rem; margin-bottom: .25rem; }
         .section-subtitle { color: #777; margin-bottom: 1.5rem; font-size: 13px; }
 
-        /* Class selector for multi-class teachers */
-        .class-selector-bar {
-            display: flex; align-items: center; gap: .75rem;
-            margin-bottom: 1.25rem; flex-wrap: wrap;
-        }
+        .class-selector-bar { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
         .class-selector-bar label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #555; }
-        .class-selector-bar select {
-            padding: .6rem 1rem; border: 1.5px solid #e5e5e5; border-radius: 8px;
-            font-family: 'Manrope'; font-size: 14px; background: white; font-weight: 600;
-            min-width: 160px;
-        }
+        .class-selector-bar select { padding: .6rem 1rem; border: 1.5px solid #e5e5e5; border-radius: 8px; font-family: 'Manrope'; font-size: 14px; background: white; font-weight: 600; min-width: 160px; }
         .class-selector-bar select:focus { outline: none; border-color: var(--mainprimary); }
 
         .authors-list { display: flex; flex-direction: column; gap: 12px; }
 
-        .author-card {
-            display: flex; align-items: center; background: white; padding: 10px;
-            border-radius: 50px; box-shadow: 0 2px 5px rgba(0,0,0,.05);
-            transition: all .2s ease; border: 1px solid #f0f0f0; padding-right: 20px;
-        }
+        .author-card { display: flex; align-items: center; background: white; padding: 10px; border-radius: 50px; box-shadow: 0 2px 5px rgba(0,0,0,.05); transition: all .2s ease; border: 1px solid #f0f0f0; padding-right: 20px; }
         .author-card:hover { transform: translateX(5px); box-shadow: 0 5px 15px rgba(0,0,0,.1); border-color: var(--mainprimary); }
 
-        .author-img {
-            width: 50px; height: 50px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0; color: white; font-size: 22px;
-        }
+        .author-img { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: white; font-size: 22px; }
         .author-img.male { background: linear-gradient(135deg, #4f9dff, #2563eb); }
         .author-img.female { background: linear-gradient(135deg, #ff7eb3, #e11d90); }
 
@@ -120,11 +87,7 @@
         .author-enrl { margin-left: 15px; font-size: 11px; color: #999; font-weight: 600; }
         .author-body { display: flex; flex-direction: column; }
 
-        .author-link-btn {
-            margin-left: auto; color: #2563eb; font-size: 1.1rem; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            width: 35px; height: 35px; text-decoration: none; border-radius: 50%; transition: all .3s;
-        }
+        .author-link-btn { margin-left: auto; color: #2563eb; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 35px; height: 35px; text-decoration: none; border-radius: 50%; transition: all .3s; }
         .author-link-btn:hover { color: #1d4ed8; background: #eff6ff; transform: scale(1.1); }
 
         .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 2000; align-items: center; justify-content: center; padding: 1rem; }
@@ -184,7 +147,6 @@
                 </button>
             </div>
 
-            <!-- Class selector (only shown for teachers with multiple classes) -->
             <div class="class-selector-bar" id="classSelectorBar" style="display:none;">
                 <label>Class</label>
                 <select id="teacherClassSelect" onchange="onTeacherClassChange(this.value)"></select>
@@ -197,25 +159,12 @@
     <div class="modal-backdrop" id="addStudentModal">
         <div class="modal">
             <h3>Add Student</h3>
-            <div class="form-group">
-                <label>Enrollment Number</label>
-                <input type="text" id="newEnrl">
+            <div class="form-group"><label>Enrollment Number</label><input type="text" id="newEnrl"></div>
+            <div class="form-group"><label>Full Name</label><input type="text" id="newName"></div>
+            <div class="form-group"><label>Gender</label>
+                <select id="newGender"><option value="male">Male</option><option value="female">Female</option></select>
             </div>
-            <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" id="newName">
-            </div>
-            <div class="form-group">
-                <label>Gender</label>
-                <select id="newGender">
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Monthly Amount (₹)</label>
-                <input type="number" id="newAmount" min="0" step="1">
-            </div>
+            <div class="form-group"><label>Monthly Amount (₹)</label><input type="number" id="newAmount" min="0" step="1"></div>
             <div class="modal-actions">
                 <button class="btn btn-outline" onclick="closeModal('addStudentModal')">Cancel</button>
                 <button class="btn btn-primary" onclick="saveNewStudent()">Save</button>
@@ -227,20 +176,18 @@
     <div class="loading-overlay" id="loader"><i class="fas fa-spinner fa-spin"></i></div>
 
 <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwkM21m_2cBMYrraB-0iM6Y1J0IHfctQKwCZg5lP68snHgjmLfpmi5ZwPvNZNSKwptrjw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwrwfTAOurLW0psbTQbja1W9HIKhzfjLjFvN5I9F2-78ICJ0q3iZo5Mdh9Uz9XwT9DWEA/exec';
     const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
 
     const raw = localStorage.getItem('ODM_user');
     if (!raw) { window.location.href = 'index.html'; }
     const USER = JSON.parse(raw || '{}');
 
-    // Parse classes for backward compatibility
     function parseClasses(cell) {
         if (cell === null || cell === undefined) return [];
         return String(cell).split(',').map(s => s.trim()).filter(s => s !== '' && s.toLowerCase() !== 'admin');
     }
 
-    // Figure out teacher's classes (from stored classes array or parse raw string)
     let teacherClasses = USER.role === 'admin' ? [] : (Array.isArray(USER.classes) && USER.classes.length ? USER.classes : parseClasses(USER.class));
 
     document.getElementById('navUsername').textContent = USER.username || '-';
@@ -252,11 +199,13 @@
         { label: 'Classes', href: '#' },
         { label: 'Months', href: 'months.html' },
         { label: 'Attendance', href: 'attendance.html' },
+        { label: 'Quiz', href: 'quiz.html' },
         { label: 'Logout', href: '#', action: 'logout' }
     ] : [
         { label: 'Students', href: '#' },
         { label: 'Months', href: 'months.html' },
         { label: 'Attendance', href: 'attendance.html' },
+        { label: 'Quiz', href: 'quiz.html' },
         { label: 'Logout', href: '#', action: 'logout' }
     ];
 
@@ -271,7 +220,7 @@
         if (item.action === 'logout') {
             a.addEventListener('click', e => { e.preventDefault(); doLogout(); });
         }
-        if (item.label === 'Students') a.classList.add('active');
+        if (item.label === 'Students' || item.label === 'Classes') a.classList.add('active');
         li.appendChild(a);
         navLinks.appendChild(li);
 
@@ -321,15 +270,12 @@
 
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-    // ============ STATE ============
     let currentClass = isAdmin ? '' : (teacherClasses[0] || '');
 
-    // ============ LOADER ============
     async function init() {
         if (isAdmin) {
             await loadAdminView();
         } else {
-            // Refresh classes from server in case admin changed them
             const tc = await api('getTeacherClasses', { username: USER.username });
             if (tc.success && Array.isArray(tc.classes) && tc.classes.length) {
                 teacherClasses = tc.classes;
@@ -340,7 +286,6 @@
         }
     }
 
-    // ============ TEACHER VIEW ============
     async function loadTeacherView() {
         const area = document.getElementById('studentsArea');
         if (!teacherClasses.length) {
@@ -349,7 +294,6 @@
             return;
         }
 
-        // Show class selector if teacher has multiple classes
         const selectorBar = document.getElementById('classSelectorBar');
         const selector = document.getElementById('teacherClassSelect');
         if (teacherClasses.length > 1) {
@@ -380,7 +324,6 @@
         renderStudentList(res.students, className);
     }
 
-    // ============ ADMIN VIEW ============
     async function loadAdminView() {
         document.getElementById('addStudentBtn').style.display = 'none';
         const area = document.getElementById('studentsArea');
@@ -418,7 +361,6 @@
         renderStudentList(res.students, className, 'adminStudentRender');
     }
 
-    // ============ SHARED STUDENT LIST ============
     function renderStudentList(students, className, containerId='studentsArea') {
         const container = document.getElementById(containerId);
         if (!students || students.length === 0) {
@@ -446,7 +388,6 @@
         container.innerHTML = html;
     }
 
-    // ============ ADD STUDENT ============
     document.getElementById('addStudentBtn').addEventListener('click', () => {
         if (!currentClass) { toast('Select a class first'); return; }
         document.getElementById('newEnrl').value = '';
