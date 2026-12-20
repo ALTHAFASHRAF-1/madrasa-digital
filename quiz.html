@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz - ODM</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Abel&family=Alfa+Slab+One&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--maindark:#0f0b0c;--mainprimary:#7a38fc;--mainsecondary:#febf00;--shadessecondary-15:#fff5d9;--header-height:82px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Manrope',sans-serif;font-size:13px;color:var(--maindark);background:#f7f4ff;}
+.container{width:100%;max-width:800px;margin:0 auto;padding:0 1rem;}
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem;background:#000;position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--header-height);}
+.nav-left{display:flex;align-items:center;gap:.75rem;}
+.user-badge{display:flex;flex-direction:column;color:white;line-height:1.1;}
+.user-badge .uname{font-weight:800;font-size:15px;text-transform:uppercase;}
+.user-badge .uclass{font-size:11px;color:var(--mainsecondary);font-weight:600;}
+.logo-icon{width:46px;height:46px;background:var(--mainprimary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:13px;}
+.nav-links{display:none;gap:1.5rem;align-items:center;list-style:none;}
+.nav-link{color:#b7b6b6;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;}
+.nav-link:hover,.nav-link.active{color:white;}
+.mobile-menu-btn{background:none;border:none;color:white;font-size:1.6rem;cursor:pointer;}
+.mobile-menu{display:none;position:fixed;top:var(--header-height);left:0;right:0;bottom:0;background:var(--maindark);z-index:999;padding:2rem 1rem;}
+.mobile-menu.active{display:block;}
+.mobile-menu a{color:white;font-size:1.1rem;font-weight:700;padding:.75rem 0;display:block;border-bottom:1px solid rgba(255,255,255,.08);text-decoration:none;}
+@media(min-width:1024px){.nav-links{display:flex;}.mobile-menu-btn{display:none;}}
+.banner-section{padding:2.5rem 0;min-height:25vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-top:var(--header-height);background:linear-gradient(135deg,#1049bd 0%,#2850e0 50%,#1260b1 100%);}
+.banner-section::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.12) 0%,transparent 40%),radial-gradient(circle at 80% 70%,rgba(254,191,0,.15) 0%,transparent 40%);pointer-events:none;}
+.banner-content{position:relative;z-index:2;text-align:center;color:white;}
+.banner-content h1{font-family:'Alfa Slab One';font-size:1.9rem;letter-spacing:.5px;margin-bottom:.25rem;text-shadow:0 2px 10px rgba(0,0,0,.25);}
+.banner-content p{font-size:13px;opacity:.9;font-weight:500;}
+.section-padding{padding:2.5rem 0;}
+.authors-section{background:var(--shadessecondary-15);min-height:60vh;}
+.section-title{font-family:'Alfa Slab One';font-size:1.8rem;margin-bottom:.25rem;}
+.section-subtitle{color:#777;font-size:13px;margin-bottom:1.5rem;}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1.25rem;border-radius:6px;font-weight:600;cursor:pointer;border:none;transition:all .3s;text-decoration:none;font-family:'Manrope';font-size:14px;}
+.btn-primary{background:var(--mainprimary);color:white;}
+.btn-primary:hover{background:#6428e0;}
+.btn-outline-dark{background:transparent;color:var(--maindark);border:1.5px solid var(--maindark);}
+.btn-danger{background:#dc2626;color:white;}
+.btn-success{background:#16a34a;color:white;}
+.btn-sm{padding:.4rem .75rem;font-size:12px;}
+.card{background:white;border-radius:12px;padding:1.25rem;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:12px;}
+.quiz-row{display:flex;justify-content:space-between;align-items:center;background:white;padding:14px 18px;border-radius:12px;box-shadow:0 2px 5px rgba(0,0,0,.04);margin-bottom:10px;gap:10px;flex-wrap:wrap;}
+.quiz-row .qn{font-weight:800;font-size:15px;}
+.quiz-row .qm{font-size:11px;color:#999;}
+.status-pill{padding:3px 10px;border-radius:12px;font-size:10px;font-weight:800;text-transform:uppercase;}
+.status-published{background:#dcfce7;color:#16a34a;}
+.status-not_published{background:#fee2e2;color:#dc2626;}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:2000;align-items:center;justify-content:center;padding:1rem;}
+.modal-backdrop.active{display:flex;}
+.modal{background:white;border-radius:14px;padding:1.5rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}
+.modal h3{font-family:'Alfa Slab One';font-size:1.3rem;margin-bottom:1rem;}
+.modal .form-group{margin-bottom:.85rem;}
+.modal label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;margin-bottom:.3rem;}
+.modal input,.modal select,.modal textarea{width:100%;padding:.7rem .85rem;border:1.5px solid #e5e5e5;border-radius:8px;font-family:'Manrope';font-size:14px;}
+.modal input:focus,.modal select:focus,.modal textarea:focus{outline:none;border-color:var(--mainprimary);}
+.modal-actions{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;}
+.btn-outline{background:transparent;border:1.5px solid #ddd;color:#555;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:.75rem 1.5rem;border-radius:8px;font-size:13px;z-index:3000;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast.show{opacity:1;}
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:1500;align-items:center;justify-content:center;font-size:20px;color:var(--mainprimary);}
+.loading-overlay.active{display:flex;}
+
+/* Question editor */
+.q-edit{background:#fafaff;border:1.5px solid #e5e5e5;border-radius:10px;padding:1rem;margin-bottom:.75rem;}
+.q-edit .q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;}
+.q-edit .q-num{font-weight:800;color:var(--mainprimary);font-size:13px;}
+.option-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.35rem;}
+.option-row input[type=text]{flex:1;padding:.5rem .7rem;border:1.5px solid #e5e5e5;border-radius:6px;font-size:13px;}
+.option-row input[type=radio]{width:16px;height:16px;accent-color:var(--mainprimary);}
+
+/* Fullscreen quiz UI */
+.qz-shell{position:fixed;inset:0;background:#f7f4ff;z-index:5000;display:none;flex-direction:column;}
+.qz-shell.active{display:flex;}
+.qz-top{background:var(--maindark);color:white;padding:.75rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;}
+.qz-top .qz-title{font-weight:800;font-size:14px;}
+.qz-top .qz-meta{font-size:12px;color:var(--mainsecondary);font-weight:700;}
+.qz-body{flex:1;overflow-y:auto;padding:1.5rem 1rem;}
+.qz-card{max-width:720px;margin:0 auto;background:white;border-radius:14px;padding:2rem;box-shadow:0 4px 20px rgba(0,0,0,.08);}
+.qz-qnum{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#999;font-weight:700;margin-bottom:.35rem;}
+.qz-qtext{font-size:1.15rem;font-weight:800;margin-bottom:1.25rem;line-height:1.4;}
+.qz-timer{display:inline-block;background:var(--mainprimary);color:white;padding:.35rem 1rem;border-radius:20px;font-weight:800;font-size:13px;margin-bottom:1rem;}
+.qz-timer.warn{background:#dc2626;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+.qz-opt{display:block;padding:.9rem 1.1rem;border:2px solid #e5e5e5;border-radius:10px;margin-bottom:.6rem;cursor:pointer;transition:all .15s;font-weight:600;}
+.qz-opt:hover{border-color:var(--mainprimary);background:#f9f7ff;}
+.qz-opt.selected{border-color:var(--mainprimary);background:#f0eaff;}
+.qz-opt input{margin-right:.6rem;accent-color:var(--mainprimary);}
+.qz-textarea{width:100%;min-height:130px;padding:.85rem 1rem;border:2px solid #e5e5e5;border-radius:10px;font-family:'Manrope';font-size:14px;resize:vertical;}
+.qz-textarea:focus{outline:none;border-color:var(--mainprimary);}
+.qz-nav{max-width:720px;margin:1rem auto 0;display:flex;justify-content:space-between;gap:.5rem;}
+.qz-footer{padding:1rem;text-align:center;background:white;border-top:1px solid #eee;}
+.qz-warning{background:#fee;color:#c00;padding:.75rem;border-radius:8px;text-align:center;font-weight:700;font-size:13px;margin-bottom:1rem;}
+
+/* Anti-cheat overlay */
+.cheat-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:6000;display:none;align-items:center;justify-content:center;text-align:center;color:white;padding:2rem;}
+.cheat-overlay.active{display:flex;}
+.cheat-overlay h2{font-family:'Alfa Slab One';font-size:2rem;color:#dc2626;margin-bottom:1rem;}
+.cheat-overlay p{font-size:15px;margin-bottom:1.5rem;}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-left">
+        <div class="logo-icon" id="logoIcon">ODM</div>
+        <div class="user-badge">
+            <span class="uname" id="navUsername">-</span>
+            <span class="uclass" id="navClass">-</span>
+        </div>
+    </div>
+    <ul class="nav-links" id="navLinks"></ul>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu"><ul id="mobileLinks" style="list-style:none;"></ul></div>
+
+<section class="banner-section">
+    <div class="banner-content">
+        <h1>Open Digital Madrasa</h1>
+        <p>Quiz Management</p>
+    </div>
+</section>
+
+<section class="authors-section section-padding">
+    <div class="container" id="mainArea"></div>
+</section>
+
+<!-- Create/Edit Quiz Modal -->
+<div class="modal-backdrop" id="quizModal">
+  <div class="modal">
+    <h3 id="quizModalTitle">Create Quiz</h3>
+    <div class="form-group"><label>Quiz Code (number)</label><input type="text" id="qCode" placeholder="e.g. 101"></div>
+    <div class="form-group" id="classGroup"><label>Class</label><select id="qClass"></select></div>
+    <div class="form-group"><label>Quiz Name</label><input type="text" id="qName"></div>
+    <div class="form-group"><label>Duration (minutes)</label><input type="number" id="qDuration" value="30" min="1"></div>
+    <div class="form-group"><label>Start Time (optional)</label><input type="datetime-local" id="qStart"></div>
+    <div class="form-group"><label>End Time (optional)</label><input type="datetime-local" id="qEnd"></div>
+    <div class="form-group"><label>Pass Marks</label><input type="number" id="qPass" value="0" min="0"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('quizModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuiz()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Question Modal -->
+<div class="modal-backdrop" id="questionModal">
+  <div class="modal">
+    <h3 id="qModalTitle">Add Question</h3>
+    <div class="form-group"><label>Question</label><textarea id="qqText" rows="3"></textarea></div>
+    <div class="form-group">
+      <label>Type</label>
+      <select id="qqType" onchange="onQQTypeChange()">
+        <option value="mcq">Multiple Choice</option>
+        <option value="desc">Descriptive</option>
+      </select>
+    </div>
+    <div id="mcqOptions">
+      <div class="form-group"><label>Options (select the correct one)</label>
+        <div id="optionsWrap"></div>
+        <button class="btn btn-outline-dark btn-sm" onclick="addOption()"><i class="fas fa-plus"></i> Add Option</button>
+      </div>
+    </div>
+    <div class="form-group" id="correctDesc" style="display:none;">
+      <label>Model Answer (for grading reference)</label>
+      <textarea id="qqDescAnswer" rows="2"></textarea>
+    </div>
+    <div class="form-group"><label>Timer (seconds)</label><input type="number" id="qqTimer" value="30" min="5"></div>
+    <div class="form-group"><label>Mode</label>
+      <select id="qqMode"><option value="required">Required</option><option value="optional">Optional</option></select>
+    </div>
+    <div class="form-group"><label>Max Points</label><input type="number" id="qqPoints" value="1" min="1"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('questionModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuestion()">Save Question</button>
+    </div>
+  </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal-backdrop" id="resultsModal">
+  <div class="modal">
+    <h3>Quiz Results</h3>
+    <div id="resultsBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('resultsModal')">Close</button>
+      <button class="btn btn-primary" onclick="downloadResultsPDF()"><i class="fas fa-download"></i> PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student Entry Modal (choose quiz by code) -->
+<div class="modal-backdrop" id="joinModal">
+  <div class="modal">
+    <h3>Join Quiz</h3>
+    <div class="form-group"><label>Enter Quiz Code</label><input type="text" id="joinCode"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('joinModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="joinQuiz()">Start</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Card Modal -->
+<div class="modal-backdrop" id="resultCardModal">
+  <div class="modal">
+    <h3>Result</h3>
+    <div id="resultCardBody" style="text-align:center;padding:1rem 0;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal('resultCardModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen quiz shell -->
+<div class="qz-shell" id="qzShell">
+  <div class="qz-top">
+    <div>
+      <div class="qz-title" id="qzTitle">Quiz</div>
+      <div class="qz-meta" id="qzMeta"></div>
+    </div>
+    <div class="qz-timer" id="qzTimer">--</div>
+  </div>
+  <div class="qz-body">
+    <div class="qz-card" id="qzCard"></div>
+    <div class="qz-nav">
+      <button class="btn btn-outline-dark" id="qzPrev" onclick="qzPrev()"><i class="fas fa-arrow-left"></i> Previous</button>
+      <button class="btn btn-primary" id="qzNext" onclick="qzNext()">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+  <div class="qz-footer">
+    <button class="btn btn-danger" onclick="qzSubmit(true)"><i class="fas fa-check"></i> Submit Quiz</button>
+  </div>
+</div>
+
+<!-- Anti-cheat overlay -->
+<div class="cheat-overlay" id="cheatOverlay">
+  <div>
+    <h2>⚠️ Violation Detected</h2>
+    <p id="cheatMsg">You left the quiz. This will be reported.</p>
+    <button class="btn btn-primary" onclick="resumeQuiz()">Resume Quiz</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loader"><i class="fas fa-spinner fa-spin"></i></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbwrwfTAOurLW0psbTQbja1W9HIKhzfjLjFvN5I9F2-78ICJ0q3iZo5Mdh9Uz9XwT9DWEA/exec';
+
+const raw = localStorage.getItem('ODM_user');
+if (!raw) window.location.href = 'index.html';
+const USER = JSON.parse(raw);
+
+function parseClasses(cell){
+  if (cell === null || cell === undefined) return [];
+  return String(cell).split(',').map(s=>s.trim()).filter(s=>s && s.toLowerCase()!=='admin');
+}
+let teacherClasses = USER.role === 'admin' ? [] :
+  (Array.isArray(USER.classes) && USER.classes.length ? USER.classes : parseClasses(USER.class));
+
+document.getElementById('navUsername').textContent = USER.username;
+document.getElementById('navClass').textContent =
+  USER.role === 'admin' ? 'ADMIN' :
+  USER.role === 'student' ? 'STUDENT' :
+  (teacherClasses.join(', ') || '-');
+
+const isAdmin = USER.role === 'admin';
+const isStudent = USER.role === 'student';
+const isTeacher = !isAdmin && !isStudent;
+
+// Nav
+const navItems = isAdmin ? [
+  {label:'Users', href:'users.html'},
+  {label:'Classes', href:'dashboard.html'},
+  {label:'Months', href:'months.html'},
+  {label:'Attendance', href:'attendance.html'},
+  {label:'Quiz', href:'quiz.html'},
+  {label:'Logout', href:'#', action:'logout'}
+] : isStudent ? [
+  {label:'Profile', href:'student-profile.html?class='+encodeURIComponent(USER.className||USER.class)+'&enrl='+encodeURIComponent(USER.username)},
+  {label:'Quiz', href:'quiz.html'},
+  {label:'Logout', href:'#', action:'logout'}
+] : [
+  {label:'Students', href:'dashboard.html'},
+  {label:'Months', href:'months.html'},
+  {label:'Attendance', href:'attendance.html'},
+  {label:'Quiz', href:'quiz.html'},
+  {label:'Logout', href:'#', action:'logout'}
+];
+const navLinks = document.getElementById('navLinks');
+const mobileLinks = document.getElementById('mobileLinks');
+navItems.forEach(item => {
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.textContent = item.label; a.className='nav-link'+(item.label==='Quiz'?' active':''); a.href=item.href;
+  if (item.action==='logout') a.addEventListener('click', e => { e.preventDefault(); doLogout(); });
+  li.appendChild(a); navLinks.appendChild(li);
+  const mli = document.createElement('li');
+  const ma = document.createElement('a');
+  ma.textContent = item.label; ma.href=item.href;
+  ma.style.cssText='color:white;font-size:1.1rem;font-weight:700;padding:.75rem 0;display:block;border-bottom:1px solid rgba(255,255,255,.08);text-decoration:none;';
+  if (item.action==='logout') ma.addEventListener('click', e => { e.preventDefault(); doLogout(); });
+  mli.appendChild(ma); mobileLinks.appendChild(mli);
+});
+const mBtn = document.getElementById('mobileMenuBtn');
+const mMen = document.getElementById('mobileMenu');
+mBtn.addEventListener('click', () => { mMen.classList.toggle('active'); mBtn.innerHTML = mMen.classList.contains('active') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>'; });
+
+function doLogout(){ localStorage.removeItem('ODM_user'); window.location.href='index.html'; }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+async function api(action, params={}){
+  document.getElementById('loader').classList.add('active');
+  try {
+    const res = await fetch(API_URL, {method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,...params})});
+    return await res.json();
+  } finally { document.getElementById('loader').classList.remove('active'); }
+}
+
+// ============ MAIN VIEWS ============
+let currentClass = isAdmin ? '' : (teacherClasses[0] || '');
+let allClasses = [];
+let currentQuizCode = null;
+let currentQuiz = null;
+let currentQuestions = [];
+let editingQNo = null;
+let quizTimerHandle = null;
+let quizState = null;
+let cheatCount = 0;
+
+async function renderMain() {
+  if (isStudent) { renderStudentView(); return; }
+  renderTeacherAdminView();
+}
+
+async function renderTeacherAdminView() {
+  const area = document.getElementById('mainArea');
+  let html = '';
+
+  if (isAdmin) {
+    if (!allClasses.length) { const r = await api('getAllClasses'); allClasses = r.classes || []; }
+    html += `<div style="margin-bottom:1rem;">
+      <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;display:block;margin-bottom:.35rem;">Select Class</label>
+      <select id="classSelect" onchange="onClassChange(this.value)" style="padding:.7rem 1rem;border:1.5px solid #e5e5e5;border-radius:8px;font-family:'Manrope';font-size:14px;background:white;font-weight:600;min-width:200px;">
+        <option value="">-- Choose class --</option>
+        ${allClasses.map(c=>`<option value="${c}" ${currentClass===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+    </div>`;
+  } else {
+    if (teacherClasses.length > 1) {
+      html += `<div style="margin-bottom:1rem;">
+        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;display:block;margin-bottom:.35rem;">Select Class</label>
+        <select id="classSelect" onchange="onClassChange(this.value)" style="padding:.7rem 1rem;border:1.5px solid #e5e5e5;border-radius:8px;font-family:'Manrope';font-size:14px;background:white;font-weight:600;min-width:200px;">
+          ${teacherClasses.map(c=>`<option value="${c}" ${currentClass===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>`;
+    }
+  }
+
+  html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h2 class="section-title">Quizzes</h2>
+      <p class="section-subtitle">${currentClass ? 'Manage quizzes for '+currentClass : 'Select a class to begin.'}</p>
+    </div>
+    ${currentClass ? '<button class="btn btn-primary" onclick="openCreateQuiz()"><i class="fas fa-plus"></i> Create Quiz</button>' : ''}
+  </div>
+  <div id="quizListWrap"></div>`;
+
+  area.innerHTML = html;
+
+  if (currentClass) loadQuizzes();
+}
+
+function onClassChange(c) {
+  currentClass = c;
+  renderTeacherAdminView();
+}
+
+async function loadQuizzes() {
+  const wrap = document.getElementById('quizListWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '<div style="text-align:center;padding:2rem;"><i class="fas fa-spinner fa-spin"></i></div>';
+  const r = await api('getQuizzes', { className: currentClass });
+  if (!r.success) { wrap.innerHTML = 'Error'; return; }
+  if (!r.quizzes.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:2rem;color:#999;">No quizzes yet. Click Create Quiz.</div>';
+    return;
+  }
+  let html = '';
+  r.quizzes.forEach(q => {
+    const st = String(q.status).toLowerCase();
+    html += `<div class="quiz-row">
+      <div>
+        <div class="qn">${q.quiz_name} <span style="color:#999;font-size:12px;">(Code: ${q.quiz_code})</span></div>
+        <div class="qm">${q.total_questions||0} questions · ${q.total_marks||0} marks · ${q.duration_min||30} min</div>
+      </div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;">
+        <span class="status-pill status-${st}">${st.replace('_',' ')}</span>
+        <button class="btn btn-outline-dark btn-sm" onclick="openQuestionsEditor('${q.quiz_code}')" title="Questions"><i class="fas fa-list"></i></button>
+        <button class="btn btn-outline-dark btn-sm" onclick="openQuizResults('${q.quiz_code}')" title="Results"><i class="fas fa-chart-bar"></i></button>
+        <button class="btn ${st==='published'?'btn-outline-dark':'btn-success'} btn-sm" onclick="togglePublish('${q.quiz_code}','${st==='published'?'not_published':'published'}')" title="Publish"><i class="fas ${st==='published'?'fa-eye-slash':'fa-eye'}"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteQuizConfirm('${q.quiz_code}')" title="Delete"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  });
+  wrap.innerHTML = html;
+}
+
+function openCreateQuiz() {
+  document.getElementById('quizModalTitle').textContent = 'Create Quiz';
+  document.getElementById('qCode').value = '';
+  document.getElementById('qCode').disabled = false;
+  document.getElementById('qClass').value = currentClass;
+  document.getElementById('qClass').disabled = true;
+  document.getElementById('qName').value = '';
+  document.getElementById('qDuration').value = 30;
+  document.getElementById('qStart').value = '';
+  document.getElementById('qEnd').value = '';
+  document.getElementById('qPass').value = 0;
+  document.getElementById('quizModal').classList.add('active');
+}
+
+async function saveQuiz() {
+  const code = document.getElementById('qCode').value.trim();
+  const quizName = document.getElementById('qName').value.trim();
+  if (!code || !quizName) { toast('Fill code and name'); return; }
+  const r = await api('createQuiz', {
+    code, className: currentClass, quizName,
+    teacher: USER.username,
+    durationMin: Number(document.getElementById('qDuration').value)||30,
+    startTime: document.getElementById('qStart').value,
+    endTime: document.getElementById('qEnd').value,
+    passMarks: Number(document.getElementById('qPass').value)||0
+  });
+  if (r.success) { toast('Quiz created'); closeModal('quizModal'); loadQuizzes(); }
+  else toast(r.message);
+}
+
+function togglePublish(code, status) {
+  api('publishQuiz', {quizCode: code, status}).then(r => {
+    if (r.success) { toast('Status: '+status); loadQuizzes(); }
+    else toast(r.message);
+  });
+}
+
+function deleteQuizConfirm(code) {
+  if (!confirm('Delete quiz '+code+' and all its questions/submissions?')) return;
+  api('deleteQuiz', {quizCode: code}).then(r => {
+    if (r.success) { toast('Deleted'); loadQuizzes(); }
+    else toast(r.message);
+  });
+}
+
+// ============ QUESTIONS EDITOR ============
+let questionsEditorCode = null;
+async function openQuestionsEditor(code) {
+  questionsEditorCode = code;
+  currentQuizCode = code;
+  const r = await api('getQuizQuestions', {quizCode: code});
+  currentQuestions = r.success ? r.questions : [];
+  renderQuestionsEditor();
+}
+
+function renderQuestionsEditor() {
+  const area = document.getElementById('mainArea');
+  let html = `<div style="margin-bottom:1rem;">
+    <button class="btn btn-outline-dark" onclick="renderTeacherAdminView()"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;">
+    <h2 class="section-title" style="font-size:1.4rem;">Questions for Code ${questionsEditorCode}</h2>
+    <button class="btn btn-primary" onclick="openQuestionModal(null)"><i class="fas fa-plus"></i> Add Question</button>
+  </div>`;
+
+  if (!currentQuestions.length) {
+    html += '<div style="text-align:center;padding:2rem;color:#999;">No questions yet.</div>';
+  } else {
+    currentQuestions.forEach(q => {
+      const opts = q.options ? JSON.parse(q.options) : [];
+      html += `<div class="q-edit">
+        <div class="q-head">
+          <span class="q-num">Q${q.q_no} · ${q.type==='mcq'?'MCQ':'Descriptive'} · ${q.max_points} pts</span>
+          <div>
+            <button class="btn btn-outline-dark btn-sm" onclick='openQuestionModal(${JSON.stringify(q).replace(/'/g,"&#39;")})'><i class="fas fa-pen"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.q_no})"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+        <div style="font-weight:700;margin-bottom:.5rem;">${escapeHTML(q.question)}</div>
+        ${q.type==='mcq' ? `<div style="font-size:12px;color:#555;">${opts.map((o,i)=>{
+          const key = String.fromCharCode(97+i);
+          const isC = String(q.correct).toLowerCase()===key;
+          return `<div style="${isC?'color:#16a34a;font-weight:800;':''}">${key}) ${escapeHTML(o.text||o)} ${isC?' ✓':''}</div>`;
+        }).join('')}</div>` : `<div style="font-size:12px;color:#777;">Model answer: ${escapeHTML(q.correct||'—')}</div>`}
+      </div>`;
+    });
+  }
+  area.innerHTML = html;
+}
+
+function escapeHTML(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function openQuestionModal(q) {
+  editingQNo = q ? q.q_no : null;
+  document.getElementById('qModalTitle').textContent = q ? 'Edit Question' : 'Add Question';
+  document.getElementById('qqText').value = q ? q.question : '';
+  document.getElementById('qqType').value = q ? q.type : 'mcq';
+  document.getElementById('qqTimer').value = q ? (q.timer_sec||30) : 30;
+  document.getElementById('qqMode').value = q ? (q.mode||'required') : 'required';
+  document.getElementById('qqPoints').value = q ? (q.max_points||1) : 1;
+  document.getElementById('qqDescAnswer').value = (q && q.type==='desc') ? (q.correct||'') : '';
+
+  const opts = q && q.options ? JSON.parse(q.options) : [];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  if (opts.length) {
+    opts.forEach((o, i) => addOption(o.text||o, String(q.correct).toLowerCase()===String.fromCharCode(97+i)));
+  } else {
+    for (let i=0;i<4;i++) addOption('', false);
+  }
+  onQQTypeChange();
+  document.getElementById('questionModal').classList.add('active');
+}
+
+function addOption(text='', correct=false) {
+  const wrap = document.getElementById('optionsWrap');
+  const idx = wrap.children.length;
+  const row = document.createElement('div');
+  row.className = 'option-row';
+  row.innerHTML = `<input type="radio" name="correctOpt" ${correct?'checked':''}>
+    <input type="text" placeholder="Option ${String.fromCharCode(97+idx)}" value="${escapeHTML(text)}">
+    <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove();recomputeLabels()"><i class="fas fa-times"></i></button>`;
+  wrap.appendChild(row);
+}
+
+function recomputeLabels() {
+  document.querySelectorAll('#optionsWrap .option-row').forEach((row, i) => {
+    row.querySelector('input[type=text]').placeholder = 'Option '+String.fromCharCode(97+i);
+  });
+}
+
+function onQQTypeChange() {
+  const t = document.getElementById('qqType').value;
+  document.getElementById('mcqOptions').style.display = t==='mcq'?'block':'none';
+  document.getElementById('correctDesc').style.display = t==='desc'?'block':'none';
+}
+
+async function saveQuestion() {
+  const question = document.getElementById('qqText').value.trim();
+  const type = document.getElementById('qqType').value;
+  if (!question) { toast('Enter question'); return; }
+  let options = [], correct = '';
+  if (type === 'mcq') {
+    document.querySelectorAll('#optionsWrap .option-row').forEach((row, i) => {
+      const text = row.querySelector('input[type=text]').value.trim();
+      if (text) options.push({key: String.fromCharCode(97+i), text: text});
+    });
+    const checked = document.querySelector('#optionsWrap input[name=correctOpt]:checked');
+    if (!checked) { toast('Select correct option'); return; }
+    const allRows = Array.from(document.querySelectorAll('#optionsWrap .option-row'));
+    correct = String.fromCharCode(97 + allRows.indexOf(checked.parentElement));
+  } else {
+    correct = document.getElementById('qqDescAnswer').value.trim();
+  }
+  const payload = {
+    quizCode: questionsEditorCode,
+    q_no: editingQNo,
+    question, type, options, correct,
+    timerSec: Number(document.getElementById('qqTimer').value)||30,
+    mode: document.getElementById('qqMode').value,
+    maxPoints: Number(document.getElementById('qqPoints').value)||1
+  };
+  let r;
+  if (editingQNo) r = await api('updateQuestion', payload);
+  else r = await api('addQuestion', payload);
+  if (r.success) {
+    toast(editingQNo?'Updated':'Added');
+    closeModal('questionModal');
+    openQuestionsEditor(questionsEditorCode);
+  } else toast(r.message);
+}
+
+async function deleteQuestion(qno) {
+  if (!confirm('Delete Q'+qno+'?')) return;
+  const r = await api('deleteQuestion', {quizCode: questionsEditorCode, q_no: qno});
+  if (r.success) { toast('Deleted'); openQuestionsEditor(questionsEditorCode); }
+  else toast(r.message);
+}
+
+// ============ RESULTS ============
+let resultsCode = null;
+async function openQuizResults(code) {
+  resultsCode = code;
+  const r = await api('getQuizResults', {quizCode: code});
+  if (!r.success) { toast(r.message); return; }
+  const q = await api('getQuizByCode', {quizCode: code});
+  const quiz = q.success ? q.quiz : null;
+  const qs = await api('getQuizQuestions', {quizCode: code});
+  const questions = qs.success ? qs.questions : [];
+
+  const body = document.getElementById('resultsBody');
+  if (!r.results.length) {
+    body.innerHTML = '<p style="text-align:center;color:#999;padding:1.5rem;">No submissions yet.</p>';
+  } else {
+    let html = '';
+    r.results.forEach(s => {
+      const ans = (()=>{ try{return JSON.parse(s.answers_json||'{}');}catch(e){return {};} })();
+      html += `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+          <div>
+            <div style="font-weight:800;">${escapeHTML(s.name)} <span style="color:#999;font-size:11px;">(ENRL: ${s.enrl})</span></div>
+            <div style="font-size:12px;color:#777;">Score: <strong>${s.score}/${s.max_score}</strong></div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="removeSubmissionConfirm('${code}','${s.enrl}')"><i class="fas fa-trash"></i> Remove</button>
+        </div>`;
+      questions.forEach(q2 => {
+        const a = ans[String(q2.q_no)];
+        if (q2.type === 'desc') {
+          html += `<div style="background:#fafaff;padding:.5rem .75rem;border-radius:6px;margin-top:.35rem;font-size:12px;">
+            <div><strong>Q${q2.q_no}:</strong> ${escapeHTML(q2.question)}</div>
+            <div style="margin-top:.25rem;"><em>Answer:</em> ${escapeHTML(a||'—')}</div>
+            <div style="margin-top:.35rem;">
+              Award: <input type="number" value="${ans.__grades?.[String(q2.q_no)]||0}" min="0" max="${q2.max_points}" id="grade_${s.enrl}_${q2.q_no}" style="width:70px;padding:.25rem .4rem;border:1.5px solid #ddd;border-radius:4px;"> / ${q2.max_points}
+              <button class="btn btn-success btn-sm" onclick="gradeDesc('${code}','${s.enrl}',${q2.q_no})">Save</button>
+            </div>
+          </div>`;
+        }
+      });
+      html += `</div>`;
+    });
+    body.innerHTML = html;
+  }
+  document.getElementById('resultsModal').classList.add('active');
+}
+
+async function removeSubmissionConfirm(code, enrl) {
+  if (!confirm('Remove submission for '+enrl+'? Student can re-attempt.')) return;
+  const r = await api('removeSubmission', {quizCode: code, enrl});
+  if (r.success) { toast('Removed'); openQuizResults(code); }
+  else toast(r.message);
+}
+
+async function gradeDesc(code, enrl, qno) {
+  const v = Number(document.getElementById('grade_'+enrl+'_'+qno).value)||0;
+  const r = await api('gradeDescriptive', {quizCode: code, enrl, q_no: qno, awarded: v});
+  if (r.success) { toast('Graded: '+r.score+'/'+r.max_score); openQuizResults(code); }
+  else toast(r.message);
+}
+
+function downloadResultsPDF() {
+  if (!resultsCode) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFillColor(122,56,252);
+  doc.rect(0,0,doc.internal.pageSize.getWidth(),30,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(18); doc.setFont(undefined,'bold');
+  doc.text('Open Digital Madrasa', doc.internal.pageSize.getWidth()/2, 14, {align:'center'});
+  doc.setFontSize(11); doc.setFont(undefined,'normal');
+  doc.text('Quiz Results — Code '+resultsCode, doc.internal.pageSize.getWidth()/2, 22, {align:'center'});
+
+  doc.setTextColor(15,11,12);
+  let y = 50;
+  api('getQuizResults', {quizCode: resultsCode}).then(r => {
+    if (!r.success) return;
+    doc.setFontSize(10);
+    r.results.forEach(s => {
+      doc.setFont(undefined,'bold');
+      doc.text(`${s.name} (ENRL: ${s.enrl})`, 15, y);
+      doc.setFont(undefined,'normal');
+      doc.text(`Score: ${s.score}/${s.max_score}`, 130, y);
+      y += 7;
+      if (y > 270) { doc.addPage(); y = 20; }
+    });
+    doc.save('Quiz_'+resultsCode+'_Results.pdf');
+    toast('PDF downloaded');
+  });
+}
+
+// ============ STUDENT VIEW ============
+async function renderStudentView() {
+  const area = document.getElementById('mainArea');
+  let html = `<h2 class="section-title">My Quizzes</h2>
+    <p class="section-subtitle">Enter the quiz code given by your teacher.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+      <input id="joinCodeInput" placeholder="Enter quiz code" style="flex:1;min-width:200px;padding:.75rem 1rem;border:1.5px solid #e5e5e5;border-radius:8px;font-family:'Manrope';font-size:14px;">
+      <button class="btn btn-primary" onclick="joinQuizInline()">Start Quiz</button>
+    </div>
+    <div id="studentResultsWrap"></div>`;
+  area.innerHTML = html;
+
+  // Load my quiz results
+  const r = await api('getStudentQuizResults', {enrl: USER.username, className: USER.className||USER.class});
+  if (r.success && r.results.length) {
+    let rh = '<h3 style="font-size:1.2rem;font-weight:800;margin-bottom:.75rem;">My Results</h3>';
+    r.results.forEach(s => {
+      rh += `<div class="quiz-row">
+        <div>
+          <div class="qn">${escapeHTML(s.quiz_name)}</div>
+          <div class="qm">Score: ${s.score}/${s.max_score}</div>
+        </div>
+        <span class="status-pill status-published">DONE</span>
+      </div>`;
+    });
+    document.getElementById('studentResultsWrap').innerHTML = rh;
+  }
+}
+
+function joinQuizInline() {
+  const code = document.getElementById('joinCodeInput').value.trim();
+  if (!code) { toast('Enter quiz code'); return; }
+  startQuiz(code);
+}
+
+async function joinQuiz() {
+  const code = document.getElementById('joinCode').value.trim();
+  closeModal('joinModal');
+  if (code) startQuiz(code);
+}
+
+// ============ QUIZ EXECUTION ============
+async function startQuiz(code) {
+  const quizRes = await api('getQuizByCode', {quizCode: code});
+  if (!quizRes.success) { toast('Quiz not found'); return; }
+  const q = quizRes.quiz;
+  if (String(q.status).toLowerCase() !== 'published') { toast('Quiz not published yet'); return; }
+
+  // Check attempt
+  const att = await api('checkQuizAttempt', {quizCode: code, enrl: USER.username});
+  if (att.success && att.attempted) {
+    toast('You have already attempted this quiz');
+    return;
+  }
+
+  const qsRes = await api('getQuizQuestions', {quizCode: code});
+  if (!qsRes.success || !qsRes.questions.length) { toast('No questions'); return; }
+
+  currentQuiz = q;
+  currentQuestions = qsRes.questions;
+  currentQuizCode = code;
+
+  quizState = {
+    enrl: USER.username,
+    name: USER.name || USER.username,
+    answers: {},
+    qIdx: 0,
+    startedAt: new Date().toISOString(),
+    endedAt: null,
+    timeLeft: 0
+  };
+
+  cheatCount = 0;
+  activateAntiCheat();
+  enterFullscreen();
+
+  document.getElementById('qzTitle').textContent = q.quiz_name;
+  document.getElementById('qzMeta').textContent = `Code ${code} · ${currentQuestions.length} questions`;
+  document.getElementById('qzShell').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = currentQuestions[quizState.qIdx];
+  const card = document.getElementById('qzCard');
+  const opts = q.options ? JSON.parse(q.options) : [];
+
+  let html = `<div class="qz-qnum">Question ${q.q_no} of ${currentQuestions.length} · ${q.max_points} pts · ${q.mode==='optional'?'Optional':'Required'}</div>
+    <div class="qz-qtext">${escapeHTML(q.question)}</div>`;
+
+  const sel = quizState.answers[String(q.q_no)] || '';
+
+  if (q.type === 'mcq') {
+    opts.forEach((o, i) => {
+      const key = String.fromCharCode(97+i);
+      html += `<label class="qz-opt ${sel===key?'selected':''}">
+        <input type="radio" name="qzopt" value="${key}" ${sel===key?'checked':''} onchange="selectOption('${key}')"> ${key}) ${escapeHTML(o.text||o)}
+      </label>`;
+    });
+  } else {
+    html += `<textarea class="qz-textarea" id="qzDesc" oninput="quizState.answers['${q.q_no}']=this.value" placeholder="Type your answer...">${escapeHTML(sel)}</textarea>`;
+  }
+
+  card.innerHTML = html;
+
+  // Timer
+  startQuestionTimer(Number(q.timer_sec)||30);
+
+  // Nav buttons
+  document.getElementById('qzPrev').style.visibility = quizState.qIdx===0 ? 'hidden' : 'visible';
+  document.getElementById('qzNext').innerHTML = quizState.qIdx===currentQuestions.length-1
+    ? 'Finish <i class="fas fa-check"></i>' : 'Next <i class="fas fa-arrow-right"></i>';
+}
+
+function selectOption(key) {
+  const q = currentQuestions[quizState.qIdx];
+  quizState.answers[String(q.q_no)] = key;
+  document.querySelectorAll('.qz-opt').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('.qz-opt input').forEach(inp => { if(inp.value===key) inp.parentElement.classList.add('selected'); });
+}
+
+function startQuestionTimer(sec) {
+  clearInterval(quizTimerHandle);
+  quizState.timeLeft = sec;
+  updateTimerDisplay();
+  quizTimerHandle = setInterval(() => {
+    quizState.timeLeft--;
+    updateTimerDisplay();
+    if (quizState.timeLeft <= 0) {
+      clearInterval(quizTimerHandle);
+      // Auto move to next
+      if (quizState.qIdx < currentQuestions.length-1) qzNext();
+      else qzSubmit(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('qzTimer');
+  if (!el) return;
+  el.textContent = quizState.timeLeft + 's';
+  el.classList.toggle('warn', quizState.timeLeft <= 10);
+}
+
+function qzPrev() {
+  if (quizState.qIdx > 0) { quizState.qIdx--; renderQuestion(); }
+}
+function qzNext() {
+  if (quizState.qIdx < currentQuestions.length-1) { quizState.qIdx++; renderQuestion(); }
+  else qzSubmit(true);
+}
+
+async function qzSubmit(auto) {
+  if (!auto && !confirm('Submit quiz now?')) return;
+  clearInterval(quizTimerHandle);
+  quizState.endedAt = new Date().toISOString();
+  document.getElementById('qzShell').classList.remove('active');
+  deactivateAntiCheat();
+  exitFullscreen();
+
+  const res = await api('submitQuiz', {
+    quizCode: currentQuizCode,
+    enrl: quizState.enrl,
+    name: quizState.name,
+    startTime: quizState.startedAt,
+    endTime: quizState.endedAt,
+    answers: quizState.answers
+  });
+
+  if (res.success) {
+    document.getElementById('resultCardBody').innerHTML = `
+      <div style="font-size:48px;color:var(--mainprimary);margin-bottom:.5rem;"><i class="fas fa-check-circle"></i></div>
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:.5rem;">Submitted!</h2>
+      <p style="font-size:1.2rem;">Score: <strong>${res.score}/${res.max_score}</strong></p>
+      <p style="color:#777;font-size:12px;margin-top:.5rem;">Result will be visible once teacher publishes it.</p>
+    `;
+    document.getElementById('resultCardModal').classList.add('active');
+  } else {
+    toast(res.message || 'Submission failed');
+  }
+  quizState = null;
+}
+
+// ============ ANTI-CHEAT ============
+function activateAntiCheat() {
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('blur', onWindowBlur);
+  document.addEventListener('contextmenu', onContextMenu);
+  document.addEventListener('keydown', onKeyDown);
+  document.addEventListener('copy', preventEvent);
+  document.addEventListener('cut', preventEvent);
+  document.addEventListener('paste', preventEvent);
+  document.addEventListener('selectstart', preventEvent);
+}
+function deactivateAntiCheat() {
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+  window.removeEventListener('blur', onWindowBlur);
+  document.removeEventListener('contextmenu', onContextMenu);
+  document.removeEventListener('keydown', onKeyDown);
+  document.removeEventListener('copy', preventEvent);
+  document.removeEventListener('cut', preventEvent);
+  document.removeEventListener('paste', preventEvent);
+  document.removeEventListener('selectstart', preventEvent);
+}
+function preventEvent(e) { e.preventDefault(); }
+
+function onVisibilityChange() {
+  if (document.hidden && document.getElementById('qzShell').classList.contains('active')) {
+    cheatCount++;
+    showCheatWarning('You switched tabs! ('+cheatCount+'/3)');
+    if (cheatCount >= 3) {
+      setTimeout(() => { document.getElementById('cheatOverlay').classList.remove('active'); qzSubmit(true); }, 500);
+    }
+  }
+}
+function onWindowBlur() {
+  if (document.getElementById('qzShell').classList.contains('active')) {
+    cheatCount++;
+    showCheatWarning('Do not leave the quiz window! ('+cheatCount+'/3)');
+    if (cheatCount >= 3) {
+      setTimeout(() => { document.getElementById('cheatOverlay').classList.remove('active'); qzSubmit(true); }, 500);
+    }
+  }
+}
+function onContextMenu(e) { e.preventDefault(); return false; }
+function onKeyDown(e) {
+  // Block F12, Ctrl+Shift+I, Ctrl+C, Ctrl+V, Ctrl+U, Ctrl+S, PrintScreen
+  const k = e.key.toLowerCase();
+  if (e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['i','j','c'].includes(k)) ||
+      (e.ctrlKey && ['c','v','u','s','p'].includes(k)) ||
+      (e.metaKey && ['c','v','u','s','p'].includes(k))) {
+    e.preventDefault();
+    return false;
+  }
+}
+function showCheatWarning(msg) {
+  document.getElementById('cheatMsg').textContent = msg;
+  document.getElementById('cheatOverlay').classList.add('active');
+  // Pause timer
+  clearInterval(quizTimerHandle);
+}
+function resumeQuiz() {
+  document.getElementById('cheatOverlay').classList.remove('active');
+  startQuestionTimer(quizState ? quizState.timeLeft : 30);
+}
+
+// Fullscreen
+function enterFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+function exitFullscreen() {
+  if (document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+}
+
+// ============ INIT ============
+renderMain();
+</script>
+</body>
+</html>
