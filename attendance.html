@@ -34,17 +34,8 @@
         .mobile-menu a { color:white; font-size:1.1rem; font-weight:700; padding:.75rem 0; display:block; border-bottom:1px solid rgba(255,255,255,.08); text-decoration:none; }
         @media(min-width:1024px){ .nav-links{display:flex;} .mobile-menu-btn{display:none;} }
 
-        .banner-section {
-            padding: 2.5rem 0; min-height: 25vh; display: flex; align-items: center; justify-content: center;
-            position: relative; overflow: hidden; margin-top: var(--header-height);
-            background: linear-gradient(135deg, #1049bd 0%, #2850e0 50%, #1260b1 100%);
-        }
-        .banner-section::after {
-            content: ''; position: absolute; inset: 0;
-            background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0%, transparent 40%),
-                              radial-gradient(circle at 80% 70%, rgba(254,191,0,.15) 0%, transparent 40%);
-            pointer-events: none;
-        }
+        .banner-section { padding: 2.5rem 0; min-height: 25vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin-top: var(--header-height); background: linear-gradient(135deg, #1049bd 0%, #2850e0 50%, #1260b1 100%); }
+        .banner-section::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(254,191,0,.15) 0%, transparent 40%); pointer-events: none; }
         .banner-content { position: relative; z-index: 2; text-align: center; color: white; }
         .banner-content h1 { font-family: 'Alfa Slab One'; font-size: 1.9rem; letter-spacing: .5px; margin-bottom: .25rem; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
         .banner-content p { font-size: 13px; opacity: .9; font-weight: 500; }
@@ -74,22 +65,13 @@
         .class-selector label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#555; display:block; margin-bottom:.35rem; }
         .class-selector select { padding:.7rem 1rem; border:1.5px solid #e5e5e5; border-radius:8px; font-family:'Manrope'; font-size:14px; background:white; min-width:200px; font-weight:600; }
 
-        .date-bar {
-            display:flex; gap:.5rem; align-items:flex-end; flex-wrap:wrap;
-            background:white; padding:1rem; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.05);
-            margin-bottom:1.25rem;
-        }
+        .date-bar { display:flex; gap:.5rem; align-items:flex-end; flex-wrap:wrap; background:white; padding:1rem; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.05); margin-bottom:1.25rem; }
         .date-bar .form-group { margin:0; }
         .date-bar label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#555; display:block; margin-bottom:.35rem; }
         .date-bar input { padding:.6rem .8rem; border:1.5px solid #e5e5e5; border-radius:8px; font-family:'Manrope'; font-size:14px; }
 
         .dates-list { display:flex; flex-direction:column; gap:10px; }
-        .date-card {
-            background:white; padding:14px 18px; border-radius:12px;
-            box-shadow:0 2px 5px rgba(0,0,0,.04);
-            display:flex; align-items:center; justify-content:space-between;
-            transition:all .2s;
-        }
+        .date-card { background:white; padding:14px 18px; border-radius:12px; box-shadow:0 2px 5px rgba(0,0,0,.04); display:flex; align-items:center; justify-content:space-between; transition:all .2s; }
         .date-card:hover { box-shadow:0 4px 12px rgba(122,56,252,.12); }
         .date-card .d-label { font-weight:800; font-size:14px; }
         .date-card .d-meta { font-size:11px; color:#999; }
@@ -105,11 +87,7 @@
 
         .att-toolbar { display:flex; gap:.5rem; margin-bottom:.75rem; flex-wrap:wrap; }
         .att-list { display:flex; flex-direction:column; gap:6px; max-height:320px; overflow-y:auto; padding-right:4px; }
-        .att-row {
-            display:flex; align-items:center; gap:.6rem;
-            padding:.5rem .75rem; border:1.5px solid #eee; border-radius:8px;
-            cursor:pointer; transition:all .15s; font-size:12px;
-        }
+        .att-row { display:flex; align-items:center; gap:.6rem; padding:.5rem .75rem; border:1.5px solid #eee; border-radius:8px; cursor:pointer; transition:all .15s; font-size:12px; }
         .att-row:hover { background:#f7f4ff; }
         .att-row.present { background:#dcfce7; border-color:#16a34a; }
         .att-row input[type=checkbox] { width:16px; height:16px; accent-color:#16a34a; cursor:pointer; }
@@ -170,7 +148,6 @@
         </div>
     </section>
 
-    <!-- Attendance save modal -->
     <div class="modal-backdrop" id="attModal">
         <div class="modal">
             <h3 id="attModalTitle">Mark Attendance</h3>
@@ -187,7 +164,6 @@
         </div>
     </div>
 
-    <!-- Delete confirm modal -->
     <div class="modal-backdrop" id="deleteModal">
         <div class="modal">
             <h3 style="color:#dc2626;">Delete Attendance</h3>
@@ -206,7 +182,7 @@
     <div class="loading-overlay" id="loader"><i class="fas fa-spinner fa-spin"></i></div>
 
 <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwkM21m_2cBMYrraB-0iM6Y1J0IHfctQKwCZg5lP68snHgjmLfpmi5ZwPvNZNSKwptrjw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwrwfTAOurLW0psbTQbja1W9HIKhzfjLjFvN5I9F2-78ICJ0q3iZo5Mdh9Uz9XwT9DWEA/exec';
 
     const raw = localStorage.getItem('ODM_user');
     if (!raw) window.location.href = 'index.html';
@@ -227,11 +203,13 @@
         { label:'Classes', href:'dashboard.html' },
         { label:'Months', href:'months.html' },
         { label:'Attendance', href:'attendance.html' },
+        { label:'Quiz', href:'quiz.html' },
         { label:'Logout', href:'#', action:'logout' }
     ] : [
         { label:'Students', href:'dashboard.html' },
         { label:'Months', href:'months.html' },
         { label:'Attendance', href:'attendance.html' },
+        { label:'Quiz', href:'quiz.html' },
         { label:'Logout', href:'#', action:'logout' }
     ];
     const navLinks = document.getElementById('navLinks');
@@ -279,9 +257,8 @@
     let allClasses = [];
     let currentDates = [];
     let currentEditDate = null;
-    let pendingDeleteDate = null;   // NEW: date awaiting confirmation
+    let pendingDeleteDate = null;
 
-    // ============ MAIN VIEW ============
     async function renderMain() {
         const area = document.getElementById('mainArea');
         let html = '';
@@ -390,7 +367,6 @@
         openAttendanceModal(label);
     }
 
-    // ============ DELETE DATE ============
     function openDeleteDate(dateLabel) {
         pendingDeleteDate = dateLabel;
         document.getElementById('deleteInfo').textContent =
@@ -414,7 +390,6 @@
         }
     }
 
-    // ============ MODAL ============
     async function openAttendanceModal(dateLabel) {
         currentEditDate = dateLabel;
         document.getElementById('attModalTitle').textContent = 'Mark Attendance';
@@ -503,7 +478,6 @@
         }
     }
 
-    // ============ PDF ============
     async function downloadDayPDF(dateLabel) {
         const [studentsRes, attRes] = await Promise.all([
             api('getStudents', { className: currentClass }),
@@ -527,7 +501,7 @@
 
         document.getElementById('pdfCard').innerHTML = `
             <div class="pdf-header">
-                <h1>Raulathul Janna Madrasa</h1>
+                <h1>Open Digital Madrasa</h1>
                 <p>Attendance Record</p>
             </div>
             <div class="pdf-meta">
